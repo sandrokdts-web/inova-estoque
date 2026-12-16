@@ -371,10 +371,10 @@
                             <i class="fa-solid fa-cloud-arrow-up"></i>
                             <span>Enviar Dados Locais para a Planilha</span>
                         </button>
-                        <button type="button" onclick="disconnectSheets()"
-                            class="flex items-center gap-2 bg-slate-200 hover:bg-red-100 text-slate-700 hover:text-red-700 font-bold px-3.5 py-2.5 rounded-lg text-xs sm:text-sm transition ml-auto">
-                            <i class="fa-solid fa-link-slash"></i>
-                            <span>Desconectar</span>
+                        <button type="button" onclick="restoreDefaultSheetsUrl()"
+                            class="flex items-center gap-2 bg-slate-200 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-bold px-3.5 py-2.5 rounded-lg text-xs sm:text-sm transition ml-auto">
+                            <i class="fa-solid fa-link"></i>
+                            <span>Restaurar Link Padrão Inova</span>
                         </button>
                     </div>
                 </div>
@@ -535,9 +535,10 @@
     </div>
 
     <script>
-        // Storage Keys
+        // Storage Keys & Permanent Default Cloud URL
         const STORAGE_KEY = 'inova_informatica_estoque_v1';
         const SHEETS_URL_KEY = 'inova_informatica_sheets_url_v1';
+        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVD2S1hG7HF-gq2AINvPFf6IRZlSAmTzbdcBEIrOfHolfvvKY9871PmOqkmaiO5vdytA/exec';
 
         // Google Apps Script Template Ready to Copy
         const GOOGLE_APPS_SCRIPT_CODE = `// INOVA INFORMÁTICA - INTEGRAÇÃO GOOGLE PLANILHAS (ABA: Estoque)
@@ -803,17 +804,19 @@ function doPost(e) {
         // App State
         let stockItems = [];
         let currentStatusFilter = 'ALL';
-        let sheetsWebAppUrl = '';
+        let sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
 
         // Initialize App
         document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('appsScriptCodeArea').value = GOOGLE_APPS_SCRIPT_CODE;
-            sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || '';
+            const savedUrl = localStorage.getItem(SHEETS_URL_KEY);
+            sheetsWebAppUrl = (savedUrl && savedUrl.trim()) ? savedUrl.trim() : DEFAULT_SCRIPT_URL;
+            localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
             updateCloudStatusUI();
-            loadFromStorage();
+            loadFromStorage(false);
             renderTable();
 
-            // If connected to Google Sheets, pull latest data automatically on load
+            // Pull latest live data from Google Sheets immediately on page load
             if (sheetsWebAppUrl) {
                 await pullFromSheets(false);
             }
@@ -857,7 +860,7 @@ function doPost(e) {
 
         // Google Sheets Modal Controls
         function openSheetsModal() {
-            document.getElementById('appsScriptUrlInput').value = sheetsWebAppUrl;
+            document.getElementById('appsScriptUrlInput').value = sheetsWebAppUrl || DEFAULT_SCRIPT_URL;
             updateCloudStatusUI();
             document.getElementById('sheetsModal').classList.remove('hidden');
         }
@@ -893,19 +896,31 @@ function doPost(e) {
             localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
             updateCloudStatusUI();
             await pullFromSheets(true);
+            closeSheetsModal();
         }
 
-        function disconnectSheets() {
-            sheetsWebAppUrl = '';
-            localStorage.removeItem(SHEETS_URL_KEY);
-            document.getElementById('appsScriptUrlInput').value = '';
+        async function restoreDefaultSheetsUrl() {
+            sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
+            document.getElementById('appsScriptUrlInput').value = DEFAULT_SCRIPT_URL;
+            localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
             updateCloudStatusUI();
-            showToast('Desconectado do Google Planilhas. Operando em modo local.', 'info');
+            await pullFromSheets(true);
+        }
+
+        // Helper to detect sandboxed preview iframe (blob: or null origin)
+        function isSandboxedPreview() {
+            return window.location.protocol === 'blob:' || window.location.origin === 'null';
         }
 
         // Pull rows from Google Sheets (GET)
         async function pullFromSheets(notify = true) {
             if (!sheetsWebAppUrl) return;
+            if (isSandboxedPreview()) {
+                if (notify) {
+                    showToast('Modo prévia: baixe o arquivo HTML e abra no navegador para sincronizar com a planilha.', 'info');
+                }
+                return;
+            }
             try {
                 if (notify) showToast('Buscando dados no Google Planilhas...', 'info');
                 const response = await fetch(sheetsWebAppUrl, { method: 'GET' });
@@ -925,7 +940,7 @@ function doPost(e) {
                     if (notify) showToast('Resposta inesperada da planilha. Verifique a implantação do Apps Script.', 'error');
                 }
             } catch (error) {
-                console.error('Erro ao ler Google Planilhas:', error);
+                console.warn('Aviso ao ler Google Planilhas:', error);
                 if (notify) showToast('Não foi possível conectar ao Google Planilhas. Confira a URL e permissões.', 'error');
             }
         }
@@ -960,18 +975,24 @@ function doPost(e) {
                 await fetch(sheetsWebAppUrl, {
                     method: 'POST',
                     mode: 'no-cors',
+                    keepalive: true,
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
                 if (notify) showToast('Dados enviados para a aba "Estoque" no Google Planilhas!', 'success');
             } catch (error) {
-                console.error('Erro ao enviar para Google Planilhas:', error);
-                if (notify) showToast('Erro ao enviar dados para o Google Planilhas.', 'error');
+                // Em ambientes de prévia (blob:/sandbox), o navegador pode restringir requisições externas
+                if (window.location.protocol === 'blob:' || window.location.origin === 'null') {
+                    if (notify) showToast('Salvo localmente! Para sincronizar na nuvem, abra o arquivo baixado no navegador.', 'info');
+                } else {
+                    console.warn('Aviso ao enviar para Google Planilhas:', error);
+                    if (notify) showToast('Erro ao enviar dados para o Google Planilhas.', 'error');
+                }
             }
         }
 
         // Load data from localStorage or seed initial data
-        function loadFromStorage() {
+        function loadFromStorage(syncOnSeed = false) {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
@@ -985,7 +1006,10 @@ function doPost(e) {
                 console.error('Erro ao carregar localStorage:', e);
             }
             stockItems = JSON.parse(JSON.stringify(INITIAL_DATA));
-            saveToStorage(false);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
+            if (syncOnSeed) {
+                saveToStorage(false);
+            }
         }
 
         // Save to localStorage and sync to Google Sheets if connected
