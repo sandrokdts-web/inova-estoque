@@ -558,6 +558,40 @@ function getOrCreateSheet_() {
 
 function doGet(e) {
   var sheet = getOrCreateSheet_();
+  
+  // Permite salvar dados via GET (?action=save&data=...) para evitar bloqueio CORS/Redirect do Google
+  if (e && e.parameter && e.parameter.action === 'save' && e.parameter.data) {
+    try {
+      var items = JSON.parse(e.parameter.data);
+      if (sheet.getLastRow() >= 2) {
+        sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).clearContent();
+      }
+      if (items.length > 0) {
+        var rows = items.map(function(item) {
+          return [
+            item.code || '',
+            item.product || '',
+            item.brand || '',
+            Number(item.cost) || 0,
+            Number(item.sale) || 0,
+            String(item.lances || '0'),
+            Number(item.total) || 0,
+            Number(item.min) || 10,
+            item.location || ''
+          ];
+        });
+        sheet.getRange(2, 1, rows.length, 9).setValues(rows);
+      }
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'ok', saved: items.length }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
   var lastRow = sheet.getLastRow();
   var items = [];
   if (lastRow >= 2) {
@@ -804,25 +838,28 @@ function doPost(e) {
         // App State
         let stockItems = [];
         let currentStatusFilter = 'ALL';
-        let sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
+        let sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || DEFAULT_SCRIPT_URL;
 
-        // Initialize App
-        document.addEventListener('DOMContentLoaded', async () => {
-            document.getElementById('appsScriptCodeArea').value = GOOGLE_APPS_SCRIPT_CODE;
-            const savedUrl = localStorage.getItem(SHEETS_URL_KEY);
-            sheetsWebAppUrl = (savedUrl && savedUrl.trim()) ? savedUrl.trim() : DEFAULT_SCRIPT_URL;
-            localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (!localStorage.getItem(SHEETS_URL_KEY) && DEFAULT_SCRIPT_URL) {
+                localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
+            }
+            const codeArea = document.getElementById('appsScriptCodeArea');
+            if (codeArea) {
+                codeArea.value = GOOGLE_APPS_SCRIPT_CODE;
+            }
             updateCloudStatusUI();
             loadFromStorage(false);
             renderTable();
 
-            // Pull latest live data from Google Sheets immediately on page load
+            // Auto-pull latest data from Google Sheets if connected
             if (sheetsWebAppUrl) {
                 await pullFromSheets(false);
             }
         });
 
-        // Update Cloud Connection Badge in Header and Modal
+        // Update UI indicators for Google Sheets Cloud Sync
         function updateCloudStatusUI() {
             const btn = document.getElementById('sheetsHeaderBtn');
             const badge = document.getElementById('cloudStatusBadge');
@@ -841,7 +878,7 @@ function doPost(e) {
                     modalPill.textContent = 'Conectado ao Google Planilhas';
                 }
                 if (footerInfo) {
-                    footerInfo.textContent = 'Sincronização em nuvem ativa com o Google Planilhas + backup automático local.';
+                    footerInfo.textContent = 'Sincronizado com o Google Planilhas (Aba: Estoque) em todos os dispositivos.';
                 }
             } else {
                 btn.className = 'flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-700 border-2 border-slate-300 font-bold px-3.5 py-2 rounded-lg shadow-sm transition active:scale-95 text-sm';
@@ -853,7 +890,7 @@ function doPost(e) {
                     modalPill.textContent = 'Desconectado (Modo Local)';
                 }
                 if (footerInfo) {
-                    footerInfo.textContent = 'Salvamento automático ativo neste navegador. Clique diretamente em qualquer valor na tabela para editar rápido.';
+                    footerInfo.textContent = 'Salvamento automático ativo neste navegador. Conecte o Google Planilhas para sincronizar entre dispositivos.';
                 }
             }
         }
@@ -923,7 +960,7 @@ function doPost(e) {
             }
             try {
                 if (notify) showToast('Buscando dados no Google Planilhas...', 'info');
-                const response = await fetch(sheetsWebAppUrl, { method: 'GET' });
+                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, { method: 'GET' });
                 const data = await response.json();
 
                 if (data && data.status === 'ok' && Array.isArray(data.items)) {
@@ -945,7 +982,7 @@ function doPost(e) {
             }
         }
 
-        // Push current items to Google Sheets (POST)
+        // Push current items to Google Sheets using reliable GET parameter sync
         async function pushLocalToSheets(notify = false) {
             const inputEl = document.getElementById('appsScriptUrlInput');
             const candidateUrl = (inputEl && !document.getElementById('sheetsModal').classList.contains('hidden') && inputEl.value.trim())
@@ -963,30 +1000,40 @@ function doPost(e) {
                 updateCloudStatusUI();
             }
 
-            const payload = {
-                items: stockItems.map(item => ({
-                    ...item,
-                    total: calculateTotalMeters(item.lances)
-                }))
-            };
+            if (isSandboxedPreview()) {
+                if (notify) showToast('Salvo localmente! Abra pelo link do GitHub para sincronizar com todos os PCs.', 'info');
+                return;
+            }
+
+            const itemsPayload = stockItems.map(item => ({
+                code: item.code,
+                product: item.product,
+                brand: item.brand,
+                cost: item.cost,
+                sale: item.sale,
+                lances: item.lances,
+                total: calculateTotalMeters(item.lances),
+                min: item.min,
+                location: item.location
+            }));
 
             try {
-                if (notify) showToast('Enviando dados para o Google Planilhas...', 'info');
-                await fetch(sheetsWebAppUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    keepalive: true,
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                if (notify) showToast('Dados enviados para a aba "Estoque" no Google Planilhas!', 'success');
-            } catch (error) {
-                // Em ambientes de prévia (blob:/sandbox), o navegador pode restringir requisições externas
-                if (window.location.protocol === 'blob:' || window.location.origin === 'null') {
-                    if (notify) showToast('Salvo localmente! Para sincronizar na nuvem, abra o arquivo baixado no navegador.', 'info');
+                if (notify) showToast('Gravando na Planilha Google...', 'info');
+                const encodedData = encodeURIComponent(JSON.stringify(itemsPayload));
+                const syncUrl = `${sheetsWebAppUrl}?action=save&data=${encodedData}&t=${Date.now()}`;
+                
+                const response = await fetch(syncUrl, { method: 'GET' });
+                const result = await response.json();
+
+                if (result && result.status === 'ok') {
+                    if (notify) showToast(`Salvo na nuvem! (${result.saved} itens gravados na planilha)`, 'success');
                 } else {
-                    console.warn('Aviso ao enviar para Google Planilhas:', error);
-                    if (notify) showToast('Erro ao enviar dados para o Google Planilhas.', 'error');
+                    throw new Error(result?.message || 'Falha ao gravar na planilha');
+                }
+            } catch (error) {
+                console.warn('Aviso ao enviar para Google Planilhas:', error);
+                if (notify) {
+                    showToast('Erro ao gravar na Planilha Google. Verifique a implantação do Apps Script.', 'error');
                 }
             }
         }
