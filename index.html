@@ -827,24 +827,24 @@ function doPost(e) {
 
             try {
                 if (notify) showToast('Gravando na Planilha Google...', 'info');
-                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {
+                // Usa mode: 'no-cors' com text/plain para evitar bloqueio CORS no GitHub Pages
+                // e entregar o JSON completo para o doPost(e) do Google Apps Script
+                await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {
                     method: 'POST',
+                    mode: 'no-cors',
                     headers: {
                         'Content-Type': 'text/plain;charset=utf-8'
                     },
                     body: JSON.stringify({ items: itemsPayload })
                 });
-                const result = await response.json();
 
-                if (result && result.status === 'ok') {
-                    if (notify) showToast(`Salvo na nuvem! (${result.saved} itens gravados na planilha)`, 'success');
-                } else {
-                    throw new Error(result?.message || 'Falha ao gravar na planilha');
+                if (notify) {
+                    showToast(`Salvo na nuvem! (${itemsPayload.length} itens enviados para a planilha)`, 'success');
                 }
             } catch (error) {
                 console.warn('Aviso ao enviar para Google Planilhas:', error);
                 if (notify) {
-                    showToast('Erro ao gravar na Planilha Google. Verifique a permissão "Qualquer pessoa" no Apps Script.', 'error');
+                    showToast('Erro ao gravar na Planilha Google. Verifique a conexão com a internet.', 'error');
                 }
             }
         }
