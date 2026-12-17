@@ -1,1334 +1,478 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inova Informática - Sistema de Estoque</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        inova: {
-                            green: '#008744',
-                            darkGreen: '#006b35',
-                            lightGreen: '#e6f5ed',
-                            accent: '#10b981',
-                            gold: '#f59e0b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom scrollbar for clean look */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        
-        /* Highlight animation for Sale Price */
-        .venda-pill {
-            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-            border: 1.5px solid #10b981;
-            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.16);
-            transition: all 0.2s ease;
-        }
-        .venda-pill:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28);
-            border-color: #059669;
-        }
-        .venda-pill-empty {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border: 1.5px dashed #f59e0b;
-        }
-
-        /* Inline input focus polish */
-        .inline-edit-input:focus {
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(0, 135, 68, 0.35);
-            border-color: #008744;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estoque Inova Informática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--green:#008744;--green2:#00a65a;--dark:#123b2b;--bg:#f4f7f5;--line:#e2e9e5;--muted:#718078;--red:#d94848;--yellow:#d99b19;--shadow:0 8px 28px rgba(15,55,35,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#203129;font-family:Inter,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{background:linear-gradient(110deg,#006b39,#00964f);color:#fff;padding:18px 24px;box-shadow:0 3px 14px #003b2428}
+.topinner{max-width:1500px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border:2px solid #ffffffa8;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800}.brand h1{font-size:19px;margin:0;font-weight:800}.brand p{margin:4px 0 0;color:#d6f5e4;font-size:12px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:650;display:inline-flex;align-items:center;gap:8px;transition:.15s}.btn:hover{filter:brightness(.96);transform:translateY(-1px)}.btn-white{background:#fff;color:var(--green)}.btn-green{background:var(--green);color:white}.btn-light{background:#edf5f0;color:#246344}.btn-outline{background:transparent;border:1px solid #cbd9d0;color:#355246}.btn-danger{background:#fff0f0;color:#b92e2e}.btn-small{padding:7px 9px;font-size:12px}
+.wrap{max-width:1500px;margin:24px auto;padding:0 22px}
+.statusline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:17px}.cloud-status{display:flex;align-items:center;gap:8px;color:#52645a;font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:#aaa}.dot.ok{background:#17a05b}.dot.bad{background:#d94848}.dot.wait{background:#d99b19}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 18px;box-shadow:var(--shadow)}.kpi-top{display:flex;justify-content:space-between;align-items:center;color:#66776d;font-size:12px;font-weight:650}.kpi-icon{width:34px;height:34px;border-radius:10px;background:#e8f6ee;color:var(--green);display:grid;place-items:center}.kpi-value{font-size:24px;font-weight:800;margin-top:10px;color:#183c2a}.kpi-sub{font-size:11px;color:#839087;margin-top:4px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.panel-title{font-size:15px;font-weight:800;color:#214632}.panel-title small{display:block;font-size:11px;font-weight:400;color:#849188;margin-top:4px}.toolbar{padding:14px 18px;display:flex;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.search{position:relative;flex:1;min-width:220px}.search i{position:absolute;left:12px;top:12px;color:#829087}.search input{padding-left:35px;width:100%}
+input,select,textarea{border:1px solid #d9e3dc;border-radius:8px;padding:10px 11px;background:#fff;color:#24372c;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:#51ae7c;box-shadow:0 0 0 3px #00874415}
+.toolbar select{min-width:145px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px}th{background:#f6faf7;color:#607167;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:12px 13px;white-space:nowrap}td{padding:12px 13px;border-top:1px solid #edf1ee;vertical-align:middle}tbody tr:hover{background:#fbfdfb}.product-name{font-weight:700;color:#234632}.subtext{font-size:11px;color:#829087;margin-top:3px}.money{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}.stock-low{color:#c17d12;font-weight:700}.stock-ok{color:#16834c;font-weight:700}.actions{display:flex;gap:5px}.iconbtn{width:30px;height:30px;border:0;border-radius:7px;background:#edf5f0;color:#37664b}.iconbtn.del{background:#fff0f0;color:#c43e3e}.empty{padding:42px 15px;text-align:center;color:#829087}.empty i{font-size:30px;color:#a7b7ac;margin-bottom:10px}
+.footer{padding:13px 18px;color:#7b8980;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.overlay{position:fixed;inset:0;background:#10291dc2;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.overlay.show{display:flex}.modal{background:#fff;border-radius:15px;width:min(620px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0003}.modal-head{padding:18px 21px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0;font-size:17px;color:#214632}.modal-body{padding:20px}.modal-foot{padding:15px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:700;color:#5e7065}.hint{font-size:11px;color:#7c8981;line-height:1.5}.notice{padding:12px 13px;border-radius:9px;background:#fff8e7;border:1px solid #f0dfb2;color:#765719;font-size:12px;line-height:1.5;margin-bottom:14px}.notice.green{background:#edf8f1;border-color:#cce8d6;color:#28613f}.notice.red{background:#fff0f0;border-color:#f2cccc;color:#9e3434}
+.toast{position:fixed;bottom:20px;right:20px;background:#183c2a;color:#fff;padding:13px 17px;border-radius:10px;box-shadow:var(--shadow);z-index:50;max-width:min(420px,calc(100vw - 40px));display:none;font-size:13px}.toast.show{display:block;animation:fade .2s}.toast.error{background:#a93434}.toast.info{background:#365b78}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 12px;margin:15px auto}.topbar{padding:15px}.top-actions .btn{font-size:11px;padding:9px}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:13px}.kpi-value{font-size:19px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.brand h1{font-size:16px}}
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+<body>
+<header class="topbar">
+ <div class="topinner">
+  <div class="brand"><div class="logo">I</div><div><h1>INOVA INFORMÁTICA</h1><p>Controle de estoque • Gestão interna</p></div></div>
+  <div class="top-actions">
+   <button class="btn btn-white" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Novo produto</button>
+   <button class="btn btn-white" onclick="openSheetsModal()"><i class="fa-brands fa-google-drive"></i> Google Planilhas</button>
+   <button class="btn btn-white" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Backup</button>
+  </div>
+ </div>
+</header>
 
-    <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+<main class="wrap">
+ <div class="statusline">
+  <div class="cloud-status"><span id="cloudDot" class="dot wait"></span><span id="cloudStatus">Verificando configuração da nuvem...</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button class="btn btn-light btn-small" onclick="refreshCloud()"><i class="fa-solid fa-rotate"></i> Atualizar da nuvem</button>
+   <button class="btn btn-outline btn-small" onclick="openMarginModal()"><i class="fa-solid fa-percent"></i> Margem global</button>
+  </div>
+ </div>
 
-    <!-- Main Container -->
-    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1">
-        
-        <!-- Header Section -->
-        <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-[#008744] text-white flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-network-wired text-xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
-                        Inova <span class="text-[#008744]">Informática</span>
-                    </h1>
-                    <p class="text-xs font-semibold text-slate-500 mt-0.5">
-                        Controle de Estoque de Fibras Ópticas &amp; Cabos de Rede
-                    </p>
-                </div>
-            </div>
+ <section class="kpis">
+  <div class="kpi"><div class="kpi-top">Produtos cadastrados <span class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></span></div><div class="kpi-value" id="kpiProducts">0</div><div class="kpi-sub">Itens no estoque</div></div>
+  <div class="kpi"><div class="kpi-top">Valor de custo <span class="kpi-icon"><i class="fa-solid fa-wallet"></i></span></div><div class="kpi-value" id="kpiCost">R$ 0,00</div><div class="kpi-sub">Estimativa pelo custo e quantidade</div></div>
+  <div class="kpi"><div class="kpi-top">Valor de venda <span class="kpi-icon"><i class="fa-solid fa-chart-line"></i></span></div><div class="kpi-value" id="kpiSale">R$ 0,00</div><div class="kpi-sub">Estimativa pelo preço de venda</div></div>
+  <div class="kpi"><div class="kpi-top">Estoque abaixo do mínimo <span class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></span></div><div class="kpi-value" id="kpiLow">0</div><div class="kpi-sub">Produtos que precisam de atenção</div></div>
+ </section>
 
-            <!-- Action Buttons -->
-            <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Google Sheets Cloud Sync Button -->
-                <button onclick="openSheetsModal()" id="sheetsHeaderBtn" title="Conectar e sincronizar com o Google Planilhas"
-                    class="flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-700 border-2 border-slate-300 font-bold px-3.5 py-2 rounded-lg shadow-sm transition active:scale-95 text-sm">
-                    <i class="fa-solid fa-table text-[#008744]"></i>
-                    <span>Conectar Google Planilhas</span>
-                    <span id="cloudStatusBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600">
-                        <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        <span id="cloudStatusText">Local</span>
-                    </span>
-                </button>
+ <section class="panel">
+  <div class="panel-head"><div class="panel-title">Estoque de produtos<small id="tableSubtitle">Consulte, pesquise e gerencie os materiais</small></div>
+   <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button class="btn btn-light btn-small" onclick="document.getElementById('jsonFile').click()"><i class="fa-solid fa-file-import"></i> Importar JSON</button>
+    <button class="btn btn-light btn-small" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Exportar CSV</button>
+   </div>
+  </div>
+  <div class="toolbar">
+   <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="searchInput" placeholder="Buscar por código, produto, marca ou localização..." oninput="renderTable()"></div>
+   <select id="statusFilter" onchange="renderTable()"><option value="all">Todos os status</option><option value="ok">Estoque normal</option><option value="low">Abaixo do mínimo</option></select>
+   <select id="sortFilter" onchange="renderTable()"><option value="product">Ordenar: produto</option><option value="code">Ordenar: código</option><option value="cost">Ordenar: custo</option><option value="quantity">Ordenar: quantidade</option></select>
+  </div>
+  <div class="table-wrap">
+   <table><thead><tr><th>Código</th><th>Produto / Marca</th><th>Custo</th><th>Venda</th><th>Lances / Qtde.</th><th>Total (m)</th><th>Mínimo</th><th>Status</th><th>Localização</th><th>Ações</th></tr></thead>
+   <tbody id="stockTable"></tbody></table>
+   <div id="emptyState" class="empty" style="display:none"><i class="fa-solid fa-box-open"></i><div style="font-weight:700;color:#52645a">Nenhum produto encontrado</div><div class="hint">Cadastre um produto ou ajuste os filtros.</div></div>
+  </div>
+  <div class="footer"><span id="visibleCount">0 produtos</span><span>Inova Informática • Controle de estoque</span></div>
+ </section>
+</main>
 
-                <!-- Export CSV / Excel -->
-                <button onclick="exportToCSV()" title="Exportar Planilha CSV / Excel"
-                    class="flex items-center justify-center gap-2 bg-[#008744] hover:bg-[#006b35] text-white font-semibold px-3.5 py-2.5 rounded-lg shadow-sm transition active:scale-95 text-sm">
-                    <i class="fa-solid fa-file-excel text-amber-200"></i>
-                    <span class="hidden sm:inline">Exportar Excel</span>
-                </button>
+<input id="jsonFile" type="file" accept=".json,application/json" hidden onchange="importJSON(event)">
 
-                <!-- Restore Default / Backup -->
-                <button onclick="confirmResetData()" title="Restaurar dados originais da planilha"
-                    class="flex items-center justify-center gap-2 bg-slate-600 hover:bg-slate-700 text-white font-semibold px-3.5 py-2.5 rounded-lg shadow-sm transition active:scale-95 text-sm">
-                    <i class="fa-solid fa-rotate-left text-sky-200"></i>
-                    <span class="hidden lg:inline">Restaurar Padrão</span>
-                </button>
+<div class="overlay" id="productOverlay" onclick="overlayClose(event,'productOverlay')">
+ <div class="modal"><div class="modal-head"><h2 id="productModalTitle">Cadastrar produto</h2><button class="iconbtn" onclick="closeModal('productOverlay')"><i class="fa-solid fa-xmark"></i></button></div>
+ <form id="productForm" onsubmit="saveProduct(event)"><div class="modal-body"><input type="hidden" id="editId">
+  <div class="formgrid">
+   <div class="field"><label for="fCode">Código</label><input id="fCode" placeholder="Ex.: 1001"></div>
+   <div class="field"><label for="fProduct">Produto *</label><input id="fProduct" required placeholder="Nome do produto"></div>
+   <div class="field"><label for="fBrand">Marca</label><input id="fBrand" placeholder="Marca"></div>
+   <div class="field"><label for="fLocation">Localização</label><input id="fLocation" placeholder="Ex.: Prateleira A"></div>
+   <div class="field"><label for="fCost">Custo unitário (R$)</label><input id="fCost" type="number" min="0" step="0.01" value="0"></div>
+   <div class="field"><label for="fSale">Preço de venda (R$)</label><input id="fSale" type="number" min="0" step="0.01" value="0"></div>
+   <div class="field"><label for="fLances">Lances / quantidade</label><input id="fLances" type="number" min="0" step="0.01" value="0"><span class="hint">Para materiais vendidos por metro, informe a metragem.</span></div>
+   <div class="field"><label for="fMin">Estoque mínimo</label><input id="fMin" type="number" min="0" step="0.01" value="10"></div>
+  </div>
+ </div><div class="modal-foot"><button type="button" class="btn btn-outline" onclick="closeModal('productOverlay')">Cancelar</button><button type="submit" class="btn btn-green"><i class="fa-solid fa-floppy-disk"></i> Salvar produto</button></div></form>
+ </div>
+</div>
 
-                <!-- Add New Item (+) Blue Button -->
-                <button onclick="openItemModal()" title="Adicionar Novo Cabo ou Fibra"
-                    class="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-lg shadow-sm transition active:scale-95 text-sm">
-                    <i class="fa-solid fa-plus text-base"></i>
-                    <span>Novo Item</span>
-                </button>
+<div class="overlay" id="sheetsOverlay" onclick="overlayClose(event,'sheetsOverlay')">
+ <div class="modal"><div class="modal-head"><h2>Conexão com Google Planilhas</h2><button class="iconbtn" onclick="closeModal('sheetsOverlay')"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="modal-body">
+   <div class="notice green">A planilha Google é a fonte oficial. Ao conectar, o sistema primeiro consulta a nuvem. Ele não envia automaticamente os dados antigos deste computador.</div>
+   <div class="field"><label for="sheetsUrl">URL do Aplicativo da Web (/exec)</label><input id="sheetsUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+   <p class="hint">Use a URL gerada em Apps Script → Implantar → Gerenciar implantações. O script deve estar vinculado à planilha que contém a aba Estoque.</p>
+   <div class="notice">O envio manual substitui todos os registros da aba Estoque. Faça um backup antes de usar essa opção. O script bloqueia listas vazias para evitar apagar o estoque por engano.</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-light btn-small" onclick="copyAppsScript()"><i class="fa-regular fa-copy"></i> Copiar código Apps Script</button><button class="btn btn-outline btn-small" onclick="downloadAppsScript()"><i class="fa-solid fa-file-arrow-down"></i> Baixar .gs</button></div>
+  </div>
+  <div class="modal-foot" style="justify-content:space-between"><button class="btn btn-danger btn-small" onclick="manualPush()"><i class="fa-solid fa-cloud-arrow-up"></i> Enviar estoque local para a planilha</button><div style="display:flex;gap:8px"><button class="btn btn-outline" onclick="closeModal('sheetsOverlay')">Fechar</button><button class="btn btn-green" onclick="saveAndSyncSheets()">Salvar URL e buscar nuvem</button></div></div>
+ </div>
+</div>
 
-                <!-- Save Button Green -->
-                <button onclick="manualSave()" title="Salvar alterações localmente e na nuvem (se conectado)"
-                    class="flex items-center justify-center gap-2 bg-[#16a34a] hover:bg-[#15803d] text-white font-bold px-4 py-2.5 rounded-lg shadow-sm transition active:scale-95 text-sm">
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Salvar</span>
-                </button>
-            </div>
-        </header>
+<div class="overlay" id="marginOverlay" onclick="overlayClose(event,'marginOverlay')">
+ <div class="modal" style="width:min(430px,100%)"><div class="modal-head"><h2>Aplicar margem global</h2><button class="iconbtn" onclick="closeModal('marginOverlay')"><i class="fa-solid fa-xmark"></i></button></div>
+ <div class="modal-body"><div class="notice">Esta ação recalcula o preço de venda de todos os produtos com base no custo e na margem informada.</div><div class="field"><label for="marginValue">Margem sobre o custo (%)</label><input id="marginValue" type="number" min="0" step="0.1" value="30"></div></div>
+ <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('marginOverlay')">Cancelar</button><button class="btn btn-green" onclick="applyGlobalMargin()">Aplicar margem</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
 
-        <!-- Vibrant Green Divider Line -->
-        <div class="h-[3px] w-full bg-[#008744] rounded-full mb-5"></div>
+<script>
+const STORAGE_KEY = 'inova_informatica_estoque_v1';
+const SHEETS_URL_KEY = 'inova_informatica_sheets_url_v2';
+const DEFAULT_SCRIPT_URL = '';
+const GOOGLE_APPS_SCRIPT_CODE = `// INOVA INFORMÁTICA — GOOGLE APPS SCRIPT
+// Cole este arquivo inteiro em Extensões > Apps Script.
+// A planilha vinculada deve conter (ou receber) a aba "Estoque".
 
-        <!-- Summary KPI Cards + Quick Markup Tool -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
-            <!-- Card 1: Total Items -->
-            <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Itens Cadastrados</p>
-                    <p id="kpiTotalItems" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-boxes-stacked"></i>
-                </div>
-            </div>
+const ABA_ESTOQUE = 'Estoque';
+const CABECALHOS = [
+  'Código', 'Produto', 'Marca', 'Custo',
+  'PrecoVenda', 'Lances', 'Total', 'Minimo', 'Localizacao'
+];
 
-            <!-- Card 2: Total Meters -->
-            <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Metragem Total</p>
-                    <p id="kpiTotalMeters" class="text-xl font-extrabold text-blue-700 mt-0.5">0 m</p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-ruler-horizontal"></i>
-                </div>
-            </div>
-
-            <!-- Card 3: Total Cost Value -->
-            <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estoque (Custo)</p>
-                    <p id="kpiTotalCost" class="text-xl font-extrabold text-slate-700 mt-0.5">R$ 0,00</p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-tags"></i>
-                </div>
-            </div>
-
-            <!-- Card 4: Total Sale Value (Highlighted) -->
-            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 p-3.5 shadow-sm flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Potencial de Venda</p>
-                    <p id="kpiTotalSale" class="text-xl font-extrabold text-emerald-800 mt-0.5">R$ 0,00</p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm">
-                    <i class="fa-solid fa-hand-holding-dollar"></i>
-                </div>
-            </div>
-
-            <!-- Card 5: Batch Margin Calculator -->
-            <div class="bg-white rounded-xl border border-slate-200/80 p-3 shadow-sm flex flex-col justify-center">
-                <label for="globalMarginInput" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center justify-between">
-                    <span>Margem Rápida (%)</span>
-                    <span class="text-emerald-600 font-semibold">Sobre Custo</span>
-                </label>
-                <div class="flex items-center gap-1.5 mt-1.5">
-                    <div class="relative flex-1">
-                        <input type="number" id="globalMarginInput" value="50" min="0" max="1000" step="5"
-                            class="w-full pl-2.5 pr-6 py-1.5 text-sm font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
-                    </div>
-                    <button onclick="applyGlobalMargin()" title="Calcular Preço de Venda para todos os itens com base no Custo"
-                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-2 rounded-lg transition shadow-sm whitespace-nowrap">
-                        Aplicar
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Search & Filter Bar -->
-        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm mb-5 flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-            <div class="relative flex-1">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input type="text" id="searchInput" oninput="renderTable()"
-                    placeholder="Pesquisar por código, produto, marca ou local da obra..."
-                    class="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744] focus:ring-2 focus:ring-[#008744]/20 transition">
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-circle-xmark"></i>
-                </button>
-            </div>
-
-            <!-- Status Quick Filter -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-                <button onclick="setStatusFilter('ALL')" data-filter="ALL"
-                    class="filter-btn active px-3 py-2 rounded-lg text-xs font-bold bg-[#008744] text-white transition whitespace-nowrap">
-                    Todos
-                </button>
-                <button onclick="setStatusFilter('OK')" data-filter="OK"
-                    class="filter-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
-                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>Em Estoque
-                </button>
-                <button onclick="setStatusFilter('LOW')" data-filter="LOW"
-                    class="filter-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
-                    <span class="inline-block w-2 h-2 rounded-full bg-amber-500 mr-1"></span>Baixo / Zerado
-                </button>
-                <button onclick="setStatusFilter('NO_PRICE')" data-filter="NO_PRICE"
-                    class="filter-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">
-                    <span class="inline-block w-2 h-2 rounded-full bg-orange-500 mr-1"></span>Sem Preço Venda
-                </button>
-            </div>
-        </div>
-
-        <!-- Main Stock Table Card -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[1180px]">
-                    <thead>
-                        <tr class="bg-[#008744] text-white text-xs sm:text-sm font-bold tracking-wide">
-                            <th class="py-3.5 px-3 w-24">Código</th>
-                            <th class="py-3.5 px-3 min-w-[270px]">Produto (Fibra / Cabo de Rede)</th>
-                            <th class="py-3.5 px-3 w-36">Marca</th>
-                            <th class="py-3.5 px-3 w-32 text-right">Custo (R$/m)</th>
-                            <th class="py-3.5 px-3 w-44 text-center bg-[#006b35]">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-star text-amber-300 text-xs"></i>
-                                    <span>PREÇO VENDA</span>
-                                </div>
-                            </th>
-                            <th class="py-3.5 px-3 w-36 text-center">Lances (m)</th>
-                            <th class="py-3.5 px-3 w-28 text-right">Total (m)</th>
-                            <th class="py-3.5 px-3 w-20 text-center">Mín</th>
-                            <th class="py-3.5 px-3 min-w-[230px]">Localização / Obra</th>
-                            <th class="py-3.5 px-3 w-28 text-center">Status</th>
-                            <th class="py-3.5 px-3 w-24 text-center">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody id="stockTableBody" class="divide-y divide-slate-200 text-sm">
-                        <!-- Dynamic rows rendered here -->
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- Empty State Message -->
-            <div id="emptyState" class="hidden py-12 px-4 text-center">
-                <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </div>
-                <h3 class="text-base font-bold text-slate-700">Nenhum cabo ou fibra encontrado</h3>
-                <p class="text-sm text-slate-500 mt-1">Tente limpar os filtros de pesquisa ou cadastre um novo item abaixo.</p>
-            </div>
-
-            <!-- Quick Add Row at the Bottom of the Table -->
-            <div class="bg-slate-50/90 border-t-2 border-dashed border-slate-300 p-3">
-                <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-center">
-                    <div class="lg:col-span-1">
-                        <input type="text" id="qaCode" placeholder="Cód." required
-                            class="w-full px-2.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="lg:col-span-3">
-                        <input type="text" id="qaProduct" placeholder="+ Novo Cabo ou Fibra (Ex: CABO OPTICO 12FO...)" required
-                            class="w-full px-2.5 py-2 text-xs font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <input type="text" id="qaBrand" placeholder="Marca (Ex: FURUKAWA)"
-                            class="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="lg:col-span-1">
-                        <input type="number" step="0.01" min="0" id="qaCost" placeholder="Custo R$"
-                            class="w-full px-2.5 py-2 text-xs text-right bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="lg:col-span-1">
-                        <input type="number" step="0.01" min="0" id="qaSale" placeholder="Venda R$"
-                            class="w-full px-2.5 py-2 text-xs font-bold text-right text-emerald-800 bg-emerald-50/70 border border-emerald-400 rounded-lg focus:outline-none focus:border-emerald-600">
-                    </div>
-                    <div class="lg:col-span-1">
-                        <input type="text" id="qaLances" placeholder="Lances (ex: 100+50)"
-                            class="w-full px-2.5 py-2 text-xs text-center bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="lg:col-span-2">
-                        <input type="text" id="qaLocation" placeholder="Local / Obra (Ex: Inova)"
-                            class="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="lg:col-span-1">
-                        <button type="submit"
-                            class="w-full bg-[#008744] hover:bg-[#006b35] text-white font-bold py-2 px-3 rounded-lg text-xs shadow-sm transition flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Adicionar</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Footer Info -->
-        <footer class="mt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 px-1">
-            <div class="flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="footerSyncInfo">Salvamento automático ativo neste navegador. Clique diretamente em qualquer valor na tabela para editar rápido.</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <label class="cursor-pointer hover:text-[#008744] underline font-medium">
-                    Restaurar Backup (.json)
-                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importBackup(event)">
-                </label>
-                <span>•</span>
-                <button onclick="exportBackupJSON()" class="hover:text-[#008744] underline font-medium">Baixar Backup (.json)</button>
-                <span>•</span>
-                <button onclick="confirmResetData()" class="hover:text-red-600 underline font-medium">Restaurar Lista Original</button>
-            </div>
-        </footer>
-    </div>
-
-    <!-- Modal: Google Sheets Integration -->
-    <div id="sheetsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden border border-slate-200 my-auto">
-            <div class="bg-[#008744] text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-cloud-arrow-up text-xl text-emerald-200"></i>
-                    <div>
-                        <h2 class="text-lg font-bold leading-tight">Conectar com o Google Planilhas</h2>
-                        <p class="text-xs text-emerald-100">Sincronize seu estoque na nuvem em tempo real via Google Apps Script</p>
-                    </div>
-                </div>
-                <button onclick="closeSheetsModal()" class="text-white/80 hover:text-white text-xl leading-none p-1">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <label for="appsScriptUrlInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
-                            URL do App da Web (Google Apps Script)
-                        </label>
-                        <span id="modalConnectionPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
-                            Desconectado (Modo Local)
-                        </span>
-                    </div>
-                    <input type="url" id="appsScriptUrlInput"
-                        placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                        class="w-full px-3.5 py-2.5 text-sm font-medium bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744] focus:ring-2 focus:ring-[#008744]/20">
-                    
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <button type="button" onclick="saveAndSyncSheets()"
-                            class="flex items-center gap-2 bg-[#008744] hover:bg-[#006b35] text-white font-bold px-4 py-2.5 rounded-lg text-xs sm:text-sm shadow-sm transition">
-                            <i class="fa-solid fa-rotate"></i>
-                            <span>Salvar e Sincronizar Agora</span>
-                        </button>
-                        <button type="button" onclick="pushLocalToSheets(true)"
-                            class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-lg text-xs sm:text-sm shadow-sm transition">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Enviar Dados Locais para a Planilha</span>
-                        </button>
-                        <button type="button" onclick="restoreDefaultSheetsUrl()"
-                            class="flex items-center gap-2 bg-slate-200 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-bold px-3.5 py-2.5 rounded-lg text-xs sm:text-sm transition ml-auto">
-                            <i class="fa-solid fa-link"></i>
-                            <span>Restaurar Link Padrão Inova</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="space-y-2.5">
-                    <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-[#008744] flex items-center justify-center text-xs font-black">?</span>
-                        Passo a passo rápido para ativar na sua Planilha Google:
-                    </h3>
-                    <ol class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-decimal list-inside bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-4">
-                        <li>Crie ou abra uma planilha no <strong>Google Planilhas</strong> (o script criará automaticamente a aba <code class="bg-white px-1.5 py-0.5 rounded border text-emerald-800 font-bold">Estoque</code>).</li>
-                        <li>No menu superior da planilha, clique em <strong>Extensões → Apps Script</strong>.</li>
-                        <li>Apague qualquer código que estiver lá e cole o código abaixo (clique no botão <strong>Copiar Código</strong>).</li>
-                        <li>Clique no ícone de disquete (<strong>Salvar</strong>) e depois no botão azul <strong>Implantar → Nova implantação</strong>.</li>
-                        <li>Em <em>Selecionar tipo</em> (ícone de engrenagem), escolha <strong>App da Web</strong>.</li>
-                        <li>Em <em>Executar como</em> deixe <strong>Eu</strong>, e em <em>Quem pode acessar</em> selecione <strong>Qualquer pessoa</strong>.</li>
-                        <li>Clique em <strong>Implantar</strong>, autorize o acesso, copie a <strong>URL do app da Web</strong> gerada e cole no campo acima!</li>
-                    </ol>
-                </div>
-
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                            Código Pronto do Google Apps Script (Aba: Estoque)
-                        </span>
-                        <button type="button" onclick="copyAppsScriptCode()"
-                            class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold px-3.5 py-1.5 rounded-lg text-xs shadow-sm transition">
-                            <i class="fa-regular fa-copy"></i>
-                            <span id="copyCodeBtnText">Copiar Código do Google Apps Script</span>
-                        </button>
-                    </div>
-                    <textarea id="appsScriptCodeArea" readonly rows="10"
-                        class="w-full font-mono text-xs bg-slate-900 text-emerald-300 p-3.5 rounded-xl border border-slate-700 focus:outline-none leading-relaxed"></textarea>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal for Adding / Editing Item -->
-    <div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200 animate-fade-in">
-            <div class="bg-[#008744] text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-network-wired text-lg text-emerald-200"></i>
-                    <h2 id="modalTitle" class="text-lg font-bold">Adicionar Novo Item ao Estoque</h2>
-                </div>
-                <button onclick="closeItemModal()" class="text-white/80 hover:text-white text-xl leading-none">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="itemForm" onsubmit="saveModalItem(event)" class="p-6 space-y-4">
-                <input type="hidden" id="editItemId">
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Código *</label>
-                        <input type="text" id="modalCode" required placeholder="Ex: 18610"
-                            class="w-full px-3 py-2.5 text-sm font-semibold border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Marca / Fabricante</label>
-                        <input type="text" id="modalBrand" placeholder="Ex: PRYSMIAN, FURUKAWA, KLINT..."
-                            class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição do Produto (Fibra / Cabo de Rede) *</label>
-                    <input type="text" id="modalProduct" required placeholder="Ex: CABO COM FIBRAS OPTICAS-CFOA-SM-AS120-S 6FO NR KP"
-                        class="w-full px-3 py-2.5 text-sm font-medium border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Preço de Custo (R$/m)</label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">R$</span>
-                            <input type="number" step="0.01" min="0" id="modalCost" oninput="suggestSalePriceFromModal()" placeholder="0,00"
-                                class="w-full pl-9 pr-3 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase text-emerald-800 mb-1 flex items-center justify-between">
-                            <span><i class="fa-solid fa-star text-amber-500 mr-1"></i>Preço de Venda (R$/m)</span>
-                            <span id="modalMarginBadge" class="text-[11px] bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded font-bold">0%</span>
-                        </label>
-                        <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-emerald-700">R$</span>
-                            <input type="number" step="0.01" min="0" id="modalSale" oninput="updateModalMarginBadge()" placeholder="0,00"
-                                class="w-full pl-9 pr-3 py-2.5 text-base font-extrabold text-emerald-900 bg-white border-2 border-emerald-500 rounded-lg focus:outline-none focus:border-emerald-700 shadow-xs">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">
-                            Lances / Metragem (Aceita soma: ex. 643+110+82)
-                        </label>
-                        <input type="text" id="modalLances" oninput="previewModalTotal()" placeholder="Ex: 1440 ou 643+110+82"
-                            class="w-full px-3 py-2.5 text-sm font-semibold border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                        <p class="text-xs text-slate-500 mt-1">Total calculado: <strong id="modalTotalPreview" class="text-[#008744]">0 m</strong></p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Estoque Mínimo (m)</label>
-                        <input type="number" min="0" id="modalMin" value="10"
-                            class="w-full px-3 py-2.5 text-sm font-semibold border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Localização / Obra / Observação</label>
-                    <input type="text" id="modalLocation" placeholder="Ex: Sobra Obra Tapejara ( Bobina esta na Obra Muralha Toda )"
-                        class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
-                </div>
-
-                <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
-                    <button type="button" onclick="closeItemModal()"
-                        class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
-                        Cancelar
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#008744] hover:bg-[#006b35] shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-check"></i>
-                        <span>Salvar Item</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Confirmation Dialog Modal -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200">
-            <div class="flex items-center gap-3 text-amber-600 mb-3">
-                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <h3 id="confirmTitle" class="text-lg font-bold text-slate-800">Confirmar ação</h3>
-            </div>
-            <p id="confirmMessage" class="text-sm text-slate-600 mb-6">Tem certeza que deseja continuar?</p>
-            <div class="flex justify-end gap-2.5">
-                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
-                    Cancelar
-                </button>
-                <button id="confirmActionBtn" class="px-4 py-2 rounded-lg text-sm font-bold bg-red-600 hover:bg-red-700 text-white">
-                    Confirmar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Storage Keys & Permanent Default Cloud URL (exact URL from your Apps Script deployment)
-        const STORAGE_KEY = 'inova_informatica_estoque_v1';
-        const SHEETS_URL_KEY = 'inova_informatica_sheets_url_v2';
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvnVZAOXRFTn3pq5cYdfPyF7_suhr5d22NR8WHMPWlDjXvcaIHWP8b4otsOU1h6wBueA/exec';
-
-        // Google Apps Script Template Ready to Copy
-        const GOOGLE_APPS_SCRIPT_CODE = `// INOVA INFORMÁTICA - INTEGRAÇÃO GOOGLE PLANILHAS (ABA: Estoque)
-// Colunas: Código | Produto | Marca | Custo | PrecoVenda | Lances | Total | Minimo | Localizacao
-
-function getOrCreateSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('Estoque');
-  if (!sheet) {
-    sheet = ss.insertSheet('Estoque');
-    sheet.appendRow(['Código', 'Produto', 'Marca', 'Custo', 'PrecoVenda', 'Lances', 'Total', 'Minimo', 'Localizacao']);
-    sheet.getRange('A1:I1').setFontWeight('bold').setBackground('#008744').setFontColor('#ffffff');
-    sheet.setFrozenRows(1);
+function obterAba_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new Error('Este script precisa estar vinculado à planilha.');
+  let sh = ss.getSheetByName(ABA_ESTOQUE);
+  if (!sh) {
+    sh = ss.insertSheet(ABA_ESTOQUE);
+    sh.getRange(1, 1, 1, CABECALHOS.length).setValues([CABECALHOS]);
+    sh.getRange(1, 1, 1, CABECALHOS.length)
+      .setFontWeight('bold')
+      .setBackground('#008744')
+      .setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  } else if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, CABECALHOS.length).setValues([CABECALHOS]);
   }
-  return sheet;
+  return sh;
 }
 
-function doGet(e) {
-  var sheet = getOrCreateSheet_();
-  var lastRow = sheet.getLastRow();
-  var items = [];
-  if (lastRow >= 2) {
-    var data = sheet.getRange(2, 1, lastRow - 1, 9).getValues();
-    for (var i = 0; i < data.length; i++) {
-      var row = data[i];
-      if (!row[0] && !row[1]) continue;
-      items.push({
-        id: 'sheet-' + (i + 1) + '-' + String(row[0]),
-        code: String(row[0] || ''),
-        product: String(row[1] || ''),
-        brand: String(row[2] || ''),
-        cost: Number(row[3]) || 0,
-        sale: Number(row[4]) || 0,
-        lances: String(row[5] || '0'),
-        min: Number(row[7]) || 10,
-        location: String(row[8] || 'Inova')
-      });
-    }
+function resposta_(obj, callback) {
+  const json = JSON.stringify(obj);
+  if (callback && /^[A-Za-z_$][0-9A-Za-z_$]*$/.test(callback)) {
+    return ContentService.createTextOutput(callback + '(' + json + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', items: items }))
+  return ContentService.createTextOutput(json)
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function doPost(e) {
+function doGet(e) {
   try {
-    var payload = JSON.parse(e.postData.contents);
-    var items = payload.items || [];
-    var sheet = getOrCreateSheet_();
-    
-    if (sheet.getLastRow() >= 2) {
-      sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).clearContent();
-    }
-    
-    if (items.length > 0) {
-      var rows = items.map(function(item) {
-        return [
-          item.code || '',
-          item.product || '',
-          item.brand || '',
-          Number(item.cost) || 0,
-          Number(item.sale) || 0,
-          String(item.lances || '0'),
-          Number(item.total) || 0,
-          Number(item.min) || 10,
-          item.location || ''
-        ];
-      });
-      sheet.getRange(2, 1, rows.length, 9).setValues(rows);
-    }
-    
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok', saved: items.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
+    const sh = obterAba_();
+    const ultima = sh.getLastRow();
+    const itens = [];
 
-        // Initial Data
-        const INITIAL_DATA = [
-            { id: 'item-1', code: '18610', product: 'CABO COM FIBRAS OPTICAS-CFOA-SM-AS120-S 6FO NR KP', brand: 'PRYSMIAN', cost: 1.72, sale: 2.60, lances: '1440', min: 10, location: 'Sobra Obra Tapejara ( Bobina esta na Obra Muralha Toda )' },
-            { id: 'item-2', code: '17694', product: 'CABO FIBRA OPTICA - CFOA SM ASU120S GREEN 12FO NR', brand: 'PRYSMIAN', cost: 2.68, sale: 4.00, lances: '129', min: 10, location: 'Sobra Obra Celulose link optico 07/02/2026 ( Garagem )' },
-            { id: 'item-3', code: '16725', product: 'CABO OPTICO CFOT-SM-UTR 06FO COG', brand: 'PRYSMIAN', cost: 8.18, sale: 12.30, lances: '670', min: 10, location: 'Sobra Obra Tapejara ( Esta MP5 Bobina Toda )' },
-            { id: 'item-4', code: '19581', product: 'CABO OPTICO CFOA-MM-DDR-S 24F (50) OM3 TS (PFV) LSZH', brand: 'KLINT', cost: 4.61, sale: 6.90, lances: '643+110+82', min: 10, location: 'Sobra Obra Celulose MP5' },
-            { id: 'item-5', code: '17413', product: 'CABO OPTICO CFOA-SM-DDR-S 08FO', brand: 'PRYSMIAN', cost: 3.72, sale: 5.60, lances: '360', min: 10, location: 'Sobra Obra XAXIM' },
-            { id: 'item-6', code: '19234', product: 'CABO OPTICO CFOT-SM-EO 12F LSZH (FIBER-LAN INDOOR/OUTDOOR)', brand: 'PLANTEC DISTI', cost: 8.27, sale: 12.40, lances: '123+122', min: 10, location: 'Sobra Obra Rotesma' },
-            { id: 'item-7', code: '19502', product: 'CABO F/UTP 4PX23AWG CAT6A OUTDOOR PRETO', brand: 'COMMSCOPE', cost: 22.00, sale: 33.00, lances: '254', min: 10, location: 'Sobra Obra Tapejara' },
-            { id: 'item-8', code: '19367', product: 'CABO DADO FIBRAS OTIC-CFOA-SM-AREU-G 06FO', brand: 'DCA DELTA', cost: 7.43, sale: 11.15, lances: '360', min: 10, location: 'Sobra Obra Ceraça' },
-            { id: 'item-9', code: '15637', product: 'Cabo DDR 12FO', brand: 'PRYSMIAN', cost: 4.33, sale: 6.50, lances: '148', min: 10, location: 'Inova' },
-            { id: 'item-10', code: '1010', product: 'CABO DE FIBRA ÓPTICA 550 OM4 MULTIMODO (MM) DE 12 FIBRAS', brand: 'COMMSCOPE', cost: 42.45, sale: 63.70, lances: '180', min: 10, location: 'Sem Código pq foi Faturamento Direto para Cliente' },
-            { id: 'item-11', code: '17634', product: 'CABO SM 02F LSZH (FIBER-LAN INDOOR/OUTDOOR)', brand: 'FURUKAWA', cost: 7.43, sale: 11.15, lances: '53', min: 10, location: 'Inova' },
-            { id: 'item-12', code: '8144', product: 'CABO FIBRA OPTICO CFOT MM(50) 06FO SOHOPUS', brand: 'FURUKAWA', cost: 5.26, sale: 7.90, lances: '95', min: 10, location: 'Inova' },
-            { id: 'item-13', code: '3607', product: 'CABO OPTICO SM CFOA DDR-S 06FO', brand: 'KLINT', cost: 5.95, sale: 8.95, lances: '101', min: 10, location: 'Sobra Obra AURORA FASCH I' },
-            { id: 'item-14', code: '13009', product: 'CABO AUT. 06 FIBRAS CFOA-SM-ASU 120 NR', brand: 'FIBRACEM', cost: 1.71, sale: 2.60, lances: '111', min: 10, location: 'Sobra Obra Ceraça 20/12/24' },
-            { id: 'item-15', code: '17412', product: 'Cabo CFOA 04 FO S/Dados', brand: 'S/Dados Sistema', cost: 3.30, sale: 4.95, lances: '114', min: 10, location: 'Inova' },
-            { id: 'item-16', code: '18676', product: 'CABO OPTICO CFOT-MM(50) UT 04F COG', brand: 'SOHOPLUS', cost: 4.60, sale: 6.90, lances: '0', min: 10, location: 'Sobra Obra Parati RTEC' }
-        ];
-
-        // App State
-        let stockItems = [];
-        let currentStatusFilter = 'ALL';
-        let sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || DEFAULT_SCRIPT_URL;
-
-        // Initialize App on Load
-        window.addEventListener('DOMContentLoaded', async () => {
-            if (!localStorage.getItem(SHEETS_URL_KEY) && DEFAULT_SCRIPT_URL) {
-                localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
-            }
-            const codeArea = document.getElementById('appsScriptCodeArea');
-            if (codeArea) {
-                codeArea.value = GOOGLE_APPS_SCRIPT_CODE;
-            }
-            updateCloudStatusUI();
-            loadFromStorage(false);
-            renderTable();
-
-            // Auto-pull latest data from Google Sheets if connected
-            if (sheetsWebAppUrl) {
-                await pullFromSheets(false);
-            }
+    if (ultima >= 2) {
+      const valores = sh.getRange(2, 1, ultima - 1, 9).getValues();
+      valores.forEach((r, i) => {
+        if (String(r[0] || '').trim() === '' &&
+            String(r[1] || '').trim() === '') return;
+        itens.push({
+          id: 'gs-' + (i + 2),
+          code: String(r[0] || ''),
+          product: String(r[1] || ''),
+          brand: String(r[2] || ''),
+          cost: Number(r[3]) || 0,
+          sale: Number(r[4]) || 0,
+          lances: String(r[5] === '' ? '0' : r[5]),
+          total: Number(r[6]) || 0,
+          min: r[7] === '' ? 10 : Number(r[7]),
+          location: String(r[8] || '')
         });
+      });
+    }
+    return resposta_({ status: 'ok', items: itens, count: itens.length },
+      e && e.parameter ? e.parameter.callback : '');
+  } catch (err) {
+    return resposta_({ status: 'error', message: String(err) },
+      e && e.parameter ? e.parameter.callback : '');
+  }
+}
 
-        function updateCloudStatusUI() {
-            const btn = document.getElementById('sheetsHeaderBtn');
-            const badge = document.getElementById('cloudStatusBadge');
-            const dot = document.getElementById('cloudStatusDot');
-            const text = document.getElementById('cloudStatusText');
-            const modalPill = document.getElementById('modalConnectionPill');
-            const footerInfo = document.getElementById('footerSyncInfo');
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  let lockObtido = false;
+  try {
+    lock.waitLock(30000);
+    lockObtido = true;
 
-            if (sheetsWebAppUrl) {
-                btn.className = 'flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-[#008744] font-bold px-3.5 py-2 rounded-lg shadow-sm transition active:scale-95 text-sm';
-                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#008744] text-white';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-200 animate-pulse';
-                text.textContent = 'Nuvem Conectada';
-                if (modalPill) {
-                    modalPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-                    modalPill.textContent = 'Conectado ao Google Planilhas';
-                }
-                if (footerInfo) {
-                    footerInfo.textContent = 'Sincronizado com o Google Planilhas (Aba: Estoque) em todos os dispositivos.';
-                }
-            } else {
-                btn.className = 'flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-700 border-2 border-slate-300 font-bold px-3.5 py-2 rounded-lg shadow-sm transition active:scale-95 text-sm';
-                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600';
-                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-                text.textContent = 'Local';
-                if (modalPill) {
-                    modalPill.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
-                    modalPill.textContent = 'Desconectado (Modo Local)';
-                }
-                if (footerInfo) {
-                    footerInfo.textContent = 'Salvamento automático ativo neste navegador. Conecte o Google Planilhas para sincronizar entre dispositivos.';
-                }
-            }
-        }
+    if (!e || !e.postData || !e.postData.contents) {
+      throw new Error('Requisição sem conteúdo.');
+    }
 
-        function openSheetsModal() {
-            document.getElementById('appsScriptUrlInput').value = sheetsWebAppUrl || DEFAULT_SCRIPT_URL;
-            updateCloudStatusUI();
-            document.getElementById('sheetsModal').classList.remove('hidden');
-        }
+    const payload = JSON.parse(e.postData.contents);
+    if (payload.action !== 'replaceStock') {
+      throw new Error('Ação não reconhecida.');
+    }
+    if (!Array.isArray(payload.items)) {
+      throw new Error('A lista de itens é inválida.');
+    }
+    // Bloqueia lista vazia para evitar apagar o estoque por engano.
+    if (payload.items.length === 0) {
+      throw new Error('Lista vazia bloqueada. A planilha não foi alterada.');
+    }
+    if (payload.items.length > 10000) {
+      throw new Error('Limite de 10.000 itens excedido.');
+    }
 
-        function closeSheetsModal() {
-            document.getElementById('sheetsModal').classList.add('hidden');
-        }
+    const linhas = payload.items.map((item, i) => {
+      if (!item || typeof item !== 'object' ||
+          !String(item.product || '').trim()) {
+        throw new Error('Produto inválido na posição ' + (i + 1) + '.');
+      }
+      return [
+        String(item.code || ''),
+        String(item.product || ''),
+        String(item.brand || ''),
+        Number(item.cost) || 0,
+        Number(item.sale) || 0,
+        String(item.lances === undefined ? '0' : item.lances),
+        Number(item.total) || 0,
+        item.min === '' || item.min === undefined ? 10 : Number(item.min) || 0,
+        String(item.location || '')
+      ];
+    });
 
-        function copyAppsScriptCode() {
-            const textarea = document.getElementById('appsScriptCodeArea');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                const btnText = document.getElementById('copyCodeBtnText');
-                btnText.textContent = 'Código Copiado!';
-                showToast('Código do Google Apps Script copiado!', 'success');
-                setTimeout(() => {
-                    btnText.textContent = 'Copiar Código do Google Apps Script';
-                }, 2500);
-            } catch (err) {
-                showToast('Selecione o código e pressione Ctrl+C para copiar.', 'info');
-            }
-        }
+    const sh = obterAba_();
+    const ultima = sh.getLastRow();
+    if (ultima >= 2) sh.getRange(2, 1, ultima - 1, 9).clearContent();
+    sh.getRange(2, 1, linhas.length, 9).setValues(linhas);
+    SpreadsheetApp.flush();
 
-        async function saveAndSyncSheets() {
-            const url = document.getElementById('appsScriptUrlInput').value.trim();
-            if (!url || !url.startsWith('https://script.google.com/')) {
-                showToast('Cole uma URL válida do Google Apps Script (https://script.google.com/...).', 'error');
-                return;
-            }
-            sheetsWebAppUrl = url;
-            localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
-            updateCloudStatusUI();
-            await pullFromSheets(true);
-            closeSheetsModal();
-        }
+    return resposta_({ status: 'ok', saved: linhas.length });
+  } catch (err) {
+    return resposta_({ status: 'error', message: String(err) });
+  } finally {
+    if (lockObtido) lock.releaseLock();
+  }
+}
 
-        async function restoreDefaultSheetsUrl() {
-            sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
-            document.getElementById('appsScriptUrlInput').value = DEFAULT_SCRIPT_URL;
-            localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
-            updateCloudStatusUI();
-            await pullFromSheets(true);
-        }
+// Execute manualmente uma vez no editor se quiser testar a autorização.
+function testarAcesso() {
+  const sh = obterAba_();
+  Logger.log('Acesso OK: ' + sh.getName());
+}
+`;
 
-        function isSandboxedPreview() {
-            return window.location.protocol === 'blob:' || window.location.origin === 'null';
-        }
+let stockItems = [];
+let sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || DEFAULT_SCRIPT_URL;
+let cloudReady = false;
+let cloudSyncInProgress = false;
+let saveQueue = Promise.resolve();
+let toastTimer = null;
 
-        // Pull rows from Google Sheets (GET)
-        async function pullFromSheets(notify = true) {
-            if (!sheetsWebAppUrl) return;
-            if (isSandboxedPreview()) {
-                if (notify) {
-                    showToast('Modo prévia: baixe o arquivo HTML e abra no navegador para sincronizar com a planilha.', 'info');
-                }
-                return;
-            }
-            try {
-                if (notify) showToast('Buscando dados no Google Planilhas...', 'info');
-                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, { method: 'GET' });
-                const data = await response.json();
-
-                if (data && data.status === 'ok' && Array.isArray(data.items)) {
-                    if (data.items.length > 0) {
-                        stockItems = data.items;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-                        renderTable();
-                        if (notify) showToast(`Sincronizado! ${data.items.length} itens carregados da planilha.`, 'success');
-                    } else {
-                        await pushLocalToSheets(notify);
-                    }
-                } else {
-                    if (notify) showToast('Resposta inesperada da planilha. Verifique a implantação do Apps Script.', 'error');
-                }
-            } catch (error) {
-                console.warn('Aviso ao ler Google Planilhas:', error);
-                if (notify) showToast('Não foi possível conectar ao Google Planilhas. Confira a URL e permissões.', 'error');
-            }
-        }
-
-        // Push current items to Google Sheets using reliable POST (text/plain avoids CORS preflight and URL length limits)
-        async function pushLocalToSheets(notify = false) {
-            const inputEl = document.getElementById('appsScriptUrlInput');
-            const candidateUrl = (inputEl && !document.getElementById('sheetsModal').classList.contains('hidden') && inputEl.value.trim())
-                ? inputEl.value.trim()
-                : sheetsWebAppUrl;
-
-            if (!candidateUrl) {
-                if (notify) showToast('Informe a URL do Google Apps Script antes de enviar.', 'error');
-                return;
-            }
-
-            if (candidateUrl !== sheetsWebAppUrl) {
-                sheetsWebAppUrl = candidateUrl;
-                localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
-                updateCloudStatusUI();
-            }
-
-            if (isSandboxedPreview()) {
-                if (notify) showToast('Salvo localmente! Abra pelo link do GitHub para sincronizar com todos os PCs.', 'info');
-                return;
-            }
-
-            const itemsPayload = stockItems.map(item => ({
-                code: item.code,
-                product: item.product,
-                brand: item.brand,
-                cost: item.cost,
-                sale: item.sale,
-                lances: item.lances,
-                total: calculateTotalMeters(item.lances),
-                min: item.min,
-                location: item.location
-            }));
-
-            try {
-                if (notify) showToast('Gravando na Planilha Google...', 'info');
-                // Usa mode: 'no-cors' com text/plain para evitar bloqueio CORS no GitHub Pages
-                // e entregar o JSON completo para o doPost(e) do Google Apps Script
-                await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8'
-                    },
-                    body: JSON.stringify({ items: itemsPayload })
-                });
-
-                if (notify) {
-                    showToast(`Salvo na nuvem! (${itemsPayload.length} itens enviados para a planilha)`, 'success');
-                }
-            } catch (error) {
-                console.warn('Aviso ao enviar para Google Planilhas:', error);
-                if (notify) {
-                    showToast('Erro ao gravar na Planilha Google. Verifique a conexão com a internet.', 'error');
-                }
-            }
-        }
-
-        function loadFromStorage(syncOnSeed = false) {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        stockItems = parsed;
-                        return;
-                    }
-                }
-            } catch (e) {
-                console.error('Erro ao carregar localStorage:', e);
-            }
-            stockItems = JSON.parse(JSON.stringify(INITIAL_DATA));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-            if (syncOnSeed) {
-                saveToStorage(false);
-            }
-        }
-
-        function saveToStorage(showNotification = false) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-                if (sheetsWebAppUrl) {
-                    pushLocalToSheets(showNotification);
-                } else if (showNotification) {
-                    showToast('Estoque salvo com sucesso!', 'success');
-                }
-            } catch (e) {
-                showToast('Erro ao salvar dados no navegador.', 'error');
-            }
-        }
-
-        function manualSave() {
-            saveToStorage(true);
-        }
-
-        function calculateTotalMeters(lancesStr) {
-            if (lancesStr === null || lancesStr === undefined) return 0;
-            const cleaned = String(lancesStr).replace(/,/g, '.').trim();
-            if (!cleaned) return 0;
-            const parts = cleaned.split('+');
-            let sum = 0;
-            for (const part of parts) {
-                const num = parseFloat(part.trim());
-                if (!isNaN(num) && isFinite(num)) {
-                    sum += num;
-                }
-            }
-            return Math.round(sum * 100) / 100;
-        }
-
-        function formatBRL(value) {
-            const num = parseFloat(value) || 0;
-            return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function calcMargin(cost, sale) {
-            const c = parseFloat(cost) || 0;
-            const s = parseFloat(sale) || 0;
-            if (c <= 0 || s <= 0) return null;
-            return Math.round(((s - c) / c) * 100);
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text || '';
-            return div.innerHTML;
-        }
-
-        function setStatusFilter(filter) {
-            currentStatusFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === filter) {
-                    btn.className = 'filter-btn active px-3 py-2 rounded-lg text-xs font-bold bg-[#008744] text-white transition whitespace-nowrap';
-                } else {
-                    btn.className = 'filter-btn px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
-                }
-            });
-            renderTable();
-        }
-
-        function clearSearch() {
-            document.getElementById('searchInput').value = '';
-            renderTable();
-        }
-
-        function renderTable() {
-            const tbody = document.getElementById('stockTableBody');
-            const emptyState = document.getElementById('emptyState');
-            const searchInput = document.getElementById('searchInput');
-            const clearBtn = document.getElementById('clearSearchBtn');
-            const query = searchInput.value.toLowerCase().trim();
-
-            if (query.length > 0) clearBtn.classList.remove('hidden');
-            else clearBtn.classList.add('hidden');
-
-            updateKPIs();
-
-            const filtered = stockItems.filter(item => {
-                const total = calculateTotalMeters(item.lances);
-                const min = parseFloat(item.min) || 0;
-                const sale = parseFloat(item.sale) || 0;
-
-                if (currentStatusFilter === 'OK' && total <= min) return false;
-                if (currentStatusFilter === 'LOW' && total > min) return false;
-                if (currentStatusFilter === 'NO_PRICE' && sale > 0) return false;
-
-                if (!query) return true;
-                return (
-                    String(item.code).toLowerCase().includes(query) ||
-                    String(item.product).toLowerCase().includes(query) ||
-                    String(item.brand).toLowerCase().includes(query) ||
-                    String(item.location).toLowerCase().includes(query)
-                );
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-
-            tbody.innerHTML = filtered.map((item, idx) => {
-                const total = calculateTotalMeters(item.lances);
-                const min = parseFloat(item.min) || 0;
-                const cost = parseFloat(item.cost) || 0;
-                const sale = parseFloat(item.sale) || 0;
-                const margin = calcMargin(cost, sale);
-
-                let statusBadge = '';
-                if (total <= 0) {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>Zerado</span>`;
-                } else if (total <= min) {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Baixo</span>`;
-                } else {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>OK</span>`;
-                }
-
-                const locText = item.location || 'Não informado';
-                const isInova = locText.toLowerCase().trim() === 'inova';
-                const locBadgeClass = isInova
-                    ? 'bg-sky-50 text-sky-800 border-sky-200 font-semibold'
-                    : 'bg-slate-100 text-slate-700 border-slate-200';
-
-                const salePillClass = sale > 0 ? 'venda-pill' : 'venda-pill-empty';
-                const marginTag = margin !== null
-                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white ml-1">+${margin}%</span>`
-                    : '';
-
-                return `
-                    <tr class="hover:bg-emerald-50/30 transition-colors ${idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white'}">
-                        <td class="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">#${escapeHtml(item.code)}</td>
-                        <td class="py-3 px-3"><div class="font-semibold text-slate-900 leading-snug">${escapeHtml(item.product)}</div></td>
-                        <td class="py-3 px-3"><span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(item.brand || '—')}</span></td>
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1 group">
-                                <span class="text-xs text-slate-400 font-medium">R$</span>
-                                <input type="number" step="0.01" min="0" value="${cost.toFixed(2)}"
-                                    onchange="updateInlineField('${item.id}', 'cost', this.value)"
-                                    class="inline-edit-input w-20 text-right font-semibold text-slate-700 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 rounded px-1.5 py-1 text-sm transition">
-                            </div>
-                        </td>
-                        <td class="py-2.5 px-3 text-center whitespace-nowrap bg-emerald-50/40">
-                            <div class="${salePillClass} rounded-xl px-2.5 py-1.5 inline-flex items-center justify-center gap-1">
-                                <span class="text-xs font-extrabold text-emerald-700">R$</span>
-                                <input type="number" step="0.01" min="0" value="${sale > 0 ? sale.toFixed(2) : ''}" placeholder="0,00"
-                                    onchange="updateInlineField('${item.id}', 'sale', this.value)"
-                                    class="w-20 text-right font-extrabold text-base text-emerald-950 bg-transparent focus:bg-white/90 focus:outline-none rounded px-1 py-0.5">
-                                ${marginTag}
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-center whitespace-nowrap">
-                            <input type="text" value="${escapeHtml(item.lances)}"
-                                onchange="updateInlineField('${item.id}', 'lances', this.value)"
-                                class="inline-edit-input w-28 text-center font-medium text-slate-700 bg-slate-100/70 hover:bg-white focus:bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs transition">
-                        </td>
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
-                            <span class="font-extrabold text-slate-900 text-sm">${total.toLocaleString('pt-BR')}</span>
-                            <span class="text-xs text-slate-500 font-semibold">m</span>
-                        </td>
-                        <td class="py-3 px-3 text-center whitespace-nowrap">
-                            <input type="number" min="0" value="${min}"
-                                onchange="updateInlineField('${item.id}', 'min', this.value)"
-                                class="inline-edit-input w-14 text-center text-xs font-semibold text-slate-600 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 rounded py-1">
-                        </td>
-                        <td class="py-3 px-3">
-                            <div class="flex items-start gap-1.5">
-                                <i class="fa-solid fa-location-dot text-xs mt-1 ${isInova ? 'text-sky-600' : 'text-amber-600'}"></i>
-                                <span class="text-xs px-2 py-1 rounded-md border ${locBadgeClass} leading-snug">${escapeHtml(locText)}</span>
-                            </div>
-                        </td>
-                        <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
-                        <td class="py-3 px-3 text-center whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1">
-                                <button onclick="openItemModal('${item.id}')" title="Editar item completo" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"><i class="fa-solid fa-pen-to-square"></i></button>
-                                <button onclick="confirmDeleteItem('${item.id}')" title="Excluir item" class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition"><i class="fa-solid fa-trash-can"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function updateKPIs() {
-            let totalMeters = 0, totalCostVal = 0, totalSaleVal = 0;
-            for (const item of stockItems) {
-                const m = calculateTotalMeters(item.lances);
-                totalMeters += m;
-                totalCostVal += m * (parseFloat(item.cost) || 0);
-                totalSaleVal += m * (parseFloat(item.sale) || 0);
-            }
-            document.getElementById('kpiTotalItems').textContent = stockItems.length;
-            document.getElementById('kpiTotalMeters').textContent = `${totalMeters.toLocaleString('pt-BR')} m`;
-            document.getElementById('kpiTotalCost').textContent = formatBRL(totalCostVal);
-            document.getElementById('kpiTotalSale').textContent = formatBRL(totalSaleVal);
-        }
-
-        function updateInlineField(id, field, rawValue) {
-            const idx = stockItems.findIndex(i => i.id === id);
-            if (idx === -1) return;
-            if (field === 'cost' || field === 'sale' || field === 'min') {
-                const num = parseFloat(rawValue);
-                stockItems[idx][field] = isNaN(num) || num < 0 ? 0 : num;
-            } else {
-                stockItems[idx][field] = String(rawValue).trim();
-            }
-            saveToStorage(false);
-            renderTable();
-            showToast('Alteração salva automaticamente', 'info');
-        }
-
-        function handleQuickAdd(event) {
-            event.preventDefault();
-            const code = document.getElementById('qaCode').value.trim();
-            const product = document.getElementById('qaProduct').value.trim();
-            const brand = document.getElementById('qaBrand').value.trim() || 'S/Marca';
-            const cost = parseFloat(document.getElementById('qaCost').value) || 0;
-            let sale = parseFloat(document.getElementById('qaSale').value) || 0;
-            const lances = document.getElementById('qaLances').value.trim() || '0';
-            const location = document.getElementById('qaLocation').value.trim() || 'Inova';
-
-            if (cost > 0 && sale === 0) {
-                const margin = parseFloat(document.getElementById('globalMarginInput').value) || 0;
-                if (margin > 0) sale = Math.round(cost * (1 + margin / 100) * 100) / 100;
-            }
-
-            stockItems.push({ id: 'item-' + Date.now(), code, product, brand: brand.toUpperCase(), cost, sale, lances, min: 10, location });
-            saveToStorage(true);
-            renderTable();
-            document.getElementById('quickAddForm').reset();
-            showToast(`Item #${code} adicionado ao estoque!`, 'success');
-        }
-
-        function applyGlobalMargin() {
-            const margin = parseFloat(document.getElementById('globalMarginInput').value);
-            if (isNaN(margin) || margin < 0) {
-                showToast('Informe uma porcentagem de margem válida.', 'error');
-                return;
-            }
-            openConfirmModal(
-                'Aplicar Margem de Lucro em Lote',
-                `Deseja recalcular o Preço de Venda de todos os ${stockItems.length} itens aplicando +${margin}% sobre o Preço de Custo?`,
-                () => {
-                    stockItems = stockItems.map(item => {
-                        const c = parseFloat(item.cost) || 0;
-                        return c > 0 ? { ...item, sale: Math.round(c * (1 + margin / 100) * 100) / 100 } : item;
-                    });
-                    saveToStorage(true);
-                    renderTable();
-                }
-            );
-        }
-
-        function openItemModal(itemId = null) {
-            const modal = document.getElementById('itemModal');
-            const title = document.getElementById('modalTitle');
-            document.getElementById('itemForm').reset();
-
-            if (itemId) {
-                const item = stockItems.find(i => i.id === itemId);
-                if (!item) return;
-                title.textContent = `Editar Item #${item.code}`;
-                document.getElementById('editItemId').value = item.id;
-                document.getElementById('modalCode').value = item.code;
-                document.getElementById('modalBrand').value = item.brand;
-                document.getElementById('modalProduct').value = item.product;
-                document.getElementById('modalCost').value = item.cost || '';
-                document.getElementById('modalSale').value = item.sale || '';
-                document.getElementById('modalLances').value = item.lances || '';
-                document.getElementById('modalMin').value = item.min ?? 10;
-                document.getElementById('modalLocation').value = item.location || '';
-            } else {
-                title.textContent = 'Adicionar Novo Cabo ou Fibra';
-                document.getElementById('editItemId').value = '';
-                document.getElementById('modalMin').value = 10;
-            }
-            previewModalTotal();
-            updateModalMarginBadge();
-            modal.classList.remove('hidden');
-        }
-
-        function closeItemModal() {
-            document.getElementById('itemModal').classList.add('hidden');
-        }
-
-        function previewModalTotal() {
-            const total = calculateTotalMeters(document.getElementById('modalLances').value);
-            document.getElementById('modalTotalPreview').textContent = `${total.toLocaleString('pt-BR')} m`;
-        }
-
-        function suggestSalePriceFromModal() {
-            const cost = parseFloat(document.getElementById('modalCost').value) || 0;
-            const saleInput = document.getElementById('modalSale');
-            const editId = document.getElementById('editItemId').value;
-            if (!editId && cost > 0) {
-                const margin = parseFloat(document.getElementById('globalMarginInput').value) || 50;
-                saleInput.value = (Math.round(cost * (1 + margin / 100) * 100) / 100).toFixed(2);
-            }
-            updateModalMarginBadge();
-        }
-
-        function updateModalMarginBadge() {
-            const m = calcMargin(document.getElementById('modalCost').value, document.getElementById('modalSale').value);
-            document.getElementById('modalMarginBadge').textContent = m !== null ? `Margem: +${m}%` : 'Margem: —';
-        }
-
-        function saveModalItem(event) {
-            event.preventDefault();
-            const editId = document.getElementById('editItemId').value;
-            const itemData = {
-                code: document.getElementById('modalCode').value.trim(),
-                brand: document.getElementById('modalBrand').value.trim().toUpperCase() || 'S/MARCA',
-                product: document.getElementById('modalProduct').value.trim(),
-                cost: parseFloat(document.getElementById('modalCost').value) || 0,
-                sale: parseFloat(document.getElementById('modalSale').value) || 0,
-                lances: document.getElementById('modalLances').value.trim() || '0',
-                min: parseFloat(document.getElementById('modalMin').value) || 0,
-                location: document.getElementById('modalLocation').value.trim() || 'Inova'
-            };
-
-            if (editId) {
-                const idx = stockItems.findIndex(i => i.id === editId);
-                if (idx !== -1) stockItems[idx] = { ...stockItems[idx], ...itemData };
-            } else {
-                stockItems.unshift({ id: 'item-' + Date.now(), ...itemData });
-            }
-
-            saveToStorage(true);
-            renderTable();
-            closeItemModal();
-        }
-
-        function confirmDeleteItem(id) {
-            const item = stockItems.find(i => i.id === id);
-            if (!item) return;
-            openConfirmModal(
-                'Excluir Item do Estoque',
-                `Tem certeza que deseja remover "${item.product}" (Cód. #${item.code})?`,
-                () => {
-                    stockItems = stockItems.filter(i => i.id !== id);
-                    saveToStorage(true);
-                    renderTable();
-                }
-            );
-        }
-
-        function confirmResetData() {
-            openConfirmModal(
-                'Restaurar Planilha Original',
-                'Isso substituirá os dados atuais pela lista original da planilha enviada. Deseja continuar?',
-                () => {
-                    stockItems = JSON.parse(JSON.stringify(INITIAL_DATA));
-                    saveToStorage(true);
-                    renderTable();
-                }
-            );
-        }
-
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            document.getElementById('confirmActionBtn').onclick = () => {
-                onConfirm();
-                closeConfirmModal();
-            };
-            document.getElementById('confirmModal').classList.remove('hidden');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirmModal').classList.add('hidden');
-        }
-
-        function exportToCSV() {
-            const headers = ['Código', 'Produto', 'Marca', 'Preço Custo (R$)', 'Preço Venda (R$)', 'Lances', 'Total (m)', 'Mínimo', 'Localização / Obra', 'Status'];
-            const rows = stockItems.map(item => {
-                const total = calculateTotalMeters(item.lances);
-                const min = parseFloat(item.min) || 0;
-                const status = total <= 0 ? 'Zerado' : (total <= min ? 'Baixo' : 'OK');
-                return [
-                    item.code,
-                    `"${String(item.product).replace(/"/g, '""')}"`,
-                    `"${String(item.brand).replace(/"/g, '""')}"`,
-                    (parseFloat(item.cost) || 0).toFixed(2).replace('.', ','),
-                    (parseFloat(item.sale) || 0).toFixed(2).replace('.', ','),
-                    `"${String(item.lances)}"`,
-                    String(total).replace('.', ','),
-                    min,
-                    `"${String(item.location).replace(/"/g, '""')}"`,
-                    status
-                ].join(';');
-            });
-            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `Estoque_Inova_Informatica_${new Date().toISOString().slice(0, 10)}.csv`;
-            link.click();
-            URL.revokeObjectURL(url);
-            showToast('Planilha Excel/CSV exportada!', 'success');
-        }
-
-        function exportBackupJSON() {
-            const blob = new Blob([JSON.stringify(stockItems, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `Backup_Estoque_Inova_${new Date().toISOString().slice(0, 10)}.json`;
-            link.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup JSON baixado com sucesso!', 'success');
-        }
-
-        function importBackup(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (Array.isArray(imported)) {
-                        stockItems = imported;
-                        saveToStorage(true);
-                        renderTable();
-                    } else {
-                        showToast('Arquivo de backup inválido.', 'error');
-                    }
-                } catch (err) {
-                    showToast('Erro ao ler o arquivo JSON.', 'error');
-                }
-                event.target.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-[#008744] text-white border-emerald-700',
-                info: 'bg-slate-800 text-white border-slate-700',
-                error: 'bg-red-600 text-white border-red-700'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                info: 'fa-circle-info',
-                error: 'fa-circle-exclamation'
-            };
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-            setTimeout(() => {
-                toast.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-    </script>
+const money = value => (Number(value)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num = value => Number(value)||0;
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const calcTotal = item => num(item.lances);
+function normalizeItem(item) {
+ return {id:String(item.id || ('item-'+Date.now()+'-'+Math.random().toString(16).slice(2))),code:String(item.code||''),product:String(item.product||''),brand:String(item.brand||''),cost:num(item.cost),sale:num(item.sale),lances:String(item.lances ?? '0'),total:item.total===undefined?num(item.lances):num(item.total),min:item.min===undefined?10:num(item.min),location:String(item.location||'')};
+}
+function normalizeList(items){return items.map(normalizeItem);}
+function toast(message,type='success'){
+ const el=document.getElementById('toast');el.textContent=message;el.className='toast show '+(type==='error'?'error':type==='info'?'info':'');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),4300);
+}
+function setCloudStatus(text,state='wait'){
+ document.getElementById('cloudStatus').textContent=text;
+ document.getElementById('cloudDot').className='dot '+state;
+}
+function updateCloudStatus(){
+ if(!sheetsWebAppUrl){setCloudStatus('Planilha não configurada — modo local','bad');return;}
+ if(cloudReady){setCloudStatus('Conectado — nuvem consultada nesta sessão','ok');return;}
+ setCloudStatus('URL configurada — aguardando confirmação da nuvem','wait');
+}
+function loadLocal(){
+ try{const raw=localStorage.getItem(STORAGE_KEY);stockItems=raw?normalizeList(JSON.parse(raw)):[];}
+ catch(e){stockItems=[];toast('Não foi possível ler o estoque local.','error');}
+}
+function saveLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(stockItems));}
+function renderTable(){
+ const query=(document.getElementById('searchInput').value||'').toLowerCase().trim();
+ const filter=document.getElementById('statusFilter').value;
+ const sort=document.getElementById('sortFilter').value;
+ let list=stockItems.filter(x=>{
+  const match=[x.code,x.product,x.brand,x.location].join(' ').toLowerCase().includes(query);
+  const low=num(x.lances)<num(x.min);
+  return match&&(filter==='all'||(filter==='low'?low:!low));
+ });
+ list.sort((a,b)=>sort==='code'?a.code.localeCompare(b.code,'pt-BR'):sort==='cost'?num(b.cost)-num(a.cost):sort==='quantity'?num(b.lances)-num(a.lances):a.product.localeCompare(b.product,'pt-BR'));
+ const tbody=document.getElementById('stockTable');
+ tbody.innerHTML=list.map(x=>{
+  const low=num(x.lances)<num(x.min);
+  return `<tr>
+   <td><strong>${escapeHTML(x.code||'—')}</strong></td>
+   <td><div class="product-name">${escapeHTML(x.product)}</div><div class="subtext">${escapeHTML(x.brand||'Sem marca')}</div></td>
+   <td class="money">${money(x.cost)}</td><td class="money">${money(x.sale)}</td>
+   <td>${escapeHTML(x.lances)}</td><td>${num(x.total).toLocaleString('pt-BR')}</td><td>${num(x.min).toLocaleString('pt-BR')}</td>
+   <td><span class="${low?'stock-low':'stock-ok'}">${low?'Abaixo do mínimo':'Normal'}</span></td>
+   <td>${escapeHTML(x.location||'—')}</td>
+   <td><div class="actions"><button class="iconbtn" title="Editar" onclick="editProduct('${encodeURIComponent(x.id)}')"><i class="fa-solid fa-pen"></i></button><button class="iconbtn del" title="Excluir" onclick="deleteProduct('${encodeURIComponent(x.id)}')"><i class="fa-solid fa-trash"></i></button></div></td>
+  </tr>`;
+ }).join('');
+ document.getElementById('emptyState').style.display=list.length?'none':'block';
+ document.getElementById('visibleCount').textContent=`Exibindo ${list.length} de ${stockItems.length} produtos`;
+ document.getElementById('tableSubtitle').textContent=`${stockItems.length} produtos cadastrados`;
+ updateKPIs();
+}
+function updateKPIs(){
+ const cost=stockItems.reduce((s,x)=>s+num(x.cost)*num(x.lances),0);
+ const sale=stockItems.reduce((s,x)=>s+num(x.sale)*num(x.lances),0);
+ document.getElementById('kpiProducts').textContent=stockItems.length;
+ document.getElementById('kpiCost').textContent=money(cost);
+ document.getElementById('kpiSale').textContent=money(sale);
+ document.getElementById('kpiLow').textContent=stockItems.filter(x=>num(x.lances)<num(x.min)).length;
+}
+function openModal(id){document.getElementById(id).classList.add('show');}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function overlayClose(event,id){if(event.target.id===id)closeModal(id);}
+function openProductModal(){
+ document.getElementById('productForm').reset();document.getElementById('editId').value='';
+ document.getElementById('fCost').value='0';document.getElementById('fSale').value='0';document.getElementById('fLances').value='0';document.getElementById('fMin').value='10';
+ document.getElementById('productModalTitle').textContent='Cadastrar produto';openModal('productOverlay');
+}
+function editProduct(encodedId){
+ const id=decodeURIComponent(encodedId),x=stockItems.find(a=>a.id===id);if(!x)return;
+ document.getElementById('editId').value=x.id;
+ document.getElementById('fCode').value=x.code;document.getElementById('fProduct').value=x.product;document.getElementById('fBrand').value=x.brand;document.getElementById('fLocation').value=x.location;
+ document.getElementById('fCost').value=x.cost;document.getElementById('fSale').value=x.sale;document.getElementById('fLances').value=x.lances;document.getElementById('fMin').value=x.min;
+ document.getElementById('productModalTitle').textContent='Editar produto';openModal('productOverlay');
+}
+function saveProduct(event){
+ event.preventDefault();
+ const id=document.getElementById('editId').value;
+ const item=normalizeItem({id:id||undefined,code:document.getElementById('fCode').value.trim(),product:document.getElementById('fProduct').value.trim(),brand:document.getElementById('fBrand').value.trim(),location:document.getElementById('fLocation').value.trim(),cost:document.getElementById('fCost').value,sale:document.getElementById('fSale').value,lances:document.getElementById('fLances').value,min:document.getElementById('fMin').value});
+ if(!item.product){toast('Informe o nome do produto.','error');return;}
+ if(id){stockItems=stockItems.map(x=>x.id===id?item:x);}else{stockItems.push(item);}
+ saveLocal();renderTable();closeModal('productOverlay');queueCloudSave('Produto salvo.');
+}
+function deleteProduct(encodedId){
+ const id=decodeURIComponent(encodedId),item=stockItems.find(x=>x.id===id);if(!item)return;
+ if(!confirm(`Excluir "${item.product}" do estoque?`))return;
+ stockItems=stockItems.filter(x=>x.id!==id);saveLocal();renderTable();queueCloudSave('Produto excluído.');
+}
+function queueCloudSave(label){
+ saveQueue=saveQueue.then(async()=>{
+  if(!sheetsWebAppUrl||!cloudReady){toast(label+' Salvo neste computador; nuvem não confirmada.', 'info');return;}
+  const ok=await sendAndVerify(false);
+  toast(ok?label+' Sincronizado com a nuvem.':label+' Salvo localmente; nuvem não confirmada.',ok?'success':'error');
+ }).catch(err=>{console.error(err);toast('Salvo localmente; houve falha na sincronização.','error');});
+}
+function jsonpRead(url){
+ return new Promise((resolve,reject)=>{
+  const cb='inova_cb_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+  const script=document.createElement('script');let done=false;
+  const cleanup=()=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();};
+  const timer=setTimeout(()=>{cleanup();reject(new Error('Tempo esgotado ao consultar a planilha.'));},15000);
+  window[cb]=data=>{cleanup();resolve(data);};
+  script.onerror=()=>{cleanup();reject(new Error('Falha ao acessar o Apps Script.'));};
+  script.src=url+(url.includes('?')?'&':'?')+'callback='+cb+'&t='+Date.now();
+  document.head.appendChild(script);
+ });
+}
+async function readCloud(){
+ if(!sheetsWebAppUrl)throw new Error('Configure a URL do Google Apps Script.');
+ const data=await jsonpRead(sheetsWebAppUrl);
+ if(!data||data.status!=='ok'||!Array.isArray(data.items))throw new Error(data?.message||'Resposta inválida da planilha.');
+ return normalizeList(data.items);
+}
+async function refreshCloud(){
+ if(!sheetsWebAppUrl){openSheetsModal();toast('Informe a URL da planilha.','info');return false;}
+ setCloudStatus('Consultando Google Planilhas...','wait');
+ try{
+  const cloudItems=await readCloud();
+  if(cloudItems.length===0){
+   cloudReady=false;updateCloudStatus();
+   toast('A planilha está vazia. Os dados locais foram preservados e não foram enviados.','error');
+   return false;
+  }
+  stockItems=cloudItems;saveLocal();cloudReady=true;renderTable();updateCloudStatus();
+  toast('Estoque oficial carregado da nuvem: '+stockItems.length+' itens.','success');return true;
+ }catch(err){
+  cloudReady=false;updateCloudStatus();toast('Não foi possível confirmar a nuvem. Dados locais preservados. '+err.message,'error');return false;
+ }
+}
+function normalizeForCompare(items){
+ return items.map(x=>({code:String(x.code||''),product:String(x.product||''),brand:String(x.brand||''),cost:num(x.cost),sale:num(x.sale),lances:String(x.lances??'0'),total:num(x.total),min:num(x.min),location:String(x.location||'')}));
+}
+async function sendAndVerify(manual){
+ if(cloudSyncInProgress)return false;
+ if(!sheetsWebAppUrl){toast('Configure a URL da planilha.','error');return false;}
+ if(!stockItems.length){toast('Envio bloqueado: estoque local vazio.','error');return false;}
+ if(manual){
+  const ok=confirm('ATENÇÃO: você vai SUBSTITUIR TODO o conteúdo da aba Estoque do Google Planilhas pelos dados deste computador.\\n\\nQuantidade que será enviada: '+stockItems.length+' produtos.\\n\\nFaça backup antes. Deseja continuar?');
+  if(!ok)return false;
+ }
+ cloudSyncInProgress=true;
+ try{
+  const payloadItems=normalizeForCompare(stockItems);
+  await fetch(sheetsWebAppUrl+(sheetsWebAppUrl.includes('?')?'&':'?')+'t='+Date.now(),{
+   method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify({action:'replaceStock',items:payloadItems})
+  });
+  for(let attempt=0;attempt<5;attempt++){
+   await new Promise(r=>setTimeout(r,1000+attempt*500));
+   try{
+    const fresh=await readCloud();
+    if(JSON.stringify(normalizeForCompare(fresh))===JSON.stringify(payloadItems)){
+     cloudReady=true;updateCloudStatus();return true;
+    }
+   }catch(e){console.warn('Confirmação tentativa '+(attempt+1),e);}
+  }
+  return false;
+ }catch(err){console.error(err);return false;}
+ finally{cloudSyncInProgress=false;}
+}
+async function manualPush(){const ok=await sendAndVerify(true);if(ok){toast('Envio confirmado: os dados foram conferidos na planilha.','success');renderTable();}else{toast('Não foi possível confirmar o envio. Confira a URL e a implantação.','error');}}
+function openSheetsModal(){document.getElementById('sheetsUrl').value=sheetsWebAppUrl||'';openModal('sheetsOverlay');}
+async function saveAndSyncSheets(){
+ const url=document.getElementById('sheetsUrl').value.trim();
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(url)){toast('Informe uma URL válida terminada em /exec.','error');return;}
+ sheetsWebAppUrl=url;localStorage.setItem(SHEETS_URL_KEY,url);cloudReady=false;updateCloudStatus();
+ const ok=await refreshCloud();
+ if(ok)closeModal('sheetsOverlay');
+}
+function copyAppsScript(){navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_CODE).then(()=>toast('Código Apps Script copiado.')).catch(()=>toast('Não foi possível copiar automaticamente. Use o botão Baixar .gs.','error'));}
+function downloadAppsScript(){downloadText('Google_Apps_Script_Inova.gs',GOOGLE_APPS_SCRIPT_CODE,'text/plain;charset=utf-8');}
+function downloadText(name,text,type){const blob=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+function exportJSON(){const backup={app:'Estoque Inova',exportedAt:new Date().toISOString(),items:stockItems};downloadText('backup_estoque_inova.json',JSON.stringify(backup,null,2),'application/json');toast('Backup JSON exportado.');}
+function exportCSV(){
+ const cols=['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];
+ const rows=stockItems.map(x=>[x.code,x.product,x.brand,x.cost,x.sale,x.lances,x.total,x.min,x.location]);
+ const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ downloadText('estoque_inova.csv','\ufeff'+csv,'text/csv;charset=utf-8');toast('Arquivo CSV exportado.');
+}
+function importJSON(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const parsed=JSON.parse(reader.result);const items=Array.isArray(parsed)?parsed:parsed.items;
+   if(!Array.isArray(items)||!items.length)throw new Error('O arquivo não contém uma lista válida e não vazia.');
+   const incoming=normalizeList(items);
+   if(!confirm('Importar '+incoming.length+' produtos? Isso substituirá o estoque deste computador. A nuvem não será alterada automaticamente.'))return;
+   stockItems=incoming;saveLocal();renderTable();cloudReady=false;updateCloudStatus();
+   toast('Importação concluída localmente. Confira os dados antes de enviar à nuvem.','success');
+  }catch(err){toast('Erro na importação: '+err.message,'error');}
+  finally{event.target.value='';}
+ };
+ reader.readAsText(file);
+}
+function openMarginModal(){openModal('marginOverlay');}
+function applyGlobalMargin(){
+ const margin=num(document.getElementById('marginValue').value);
+ if(!confirm('Aplicar margem de '+margin+'% sobre o custo em todos os produtos?'))return;
+ stockItems=stockItems.map(x=>({...x,sale:Math.round(num(x.cost)*(1+margin/100)*100)/100}));
+ saveLocal();renderTable();closeModal('marginOverlay');queueCloudSave('Margem global aplicada.');
+}
+function isSandboxedPreview(){return location.protocol==='blob:';}
+window.addEventListener('DOMContentLoaded',()=>{
+ loadLocal();renderTable();
+ if(sheetsWebAppUrl){refreshCloud();}else{updateCloudStatus();}
+});
+</script>
 </body>
 </html>
