@@ -82,8 +82,23 @@
     <!-- Main Container -->
     <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1">
         
-        <!-- Header Section (Matching Image 1 Identity) -->
-            <!-- Action Buttons (Top Right matching Image 1 + Google Sheets Integration) -->
+        <!-- Header Section -->
+        <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-[#008744] text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-network-wired text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
+                        Inova <span class="text-[#008744]">Informática</span>
+                    </h1>
+                    <p class="text-xs font-semibold text-slate-500 mt-0.5">
+                        Controle de Estoque de Fibras Ópticas &amp; Cabos de Rede
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <!-- Google Sheets Cloud Sync Button -->
                 <button onclick="openSheetsModal()" id="sheetsHeaderBtn" title="Conectar e sincronizar com o Google Planilhas"
@@ -126,7 +141,7 @@
             </div>
         </header>
 
-        <!-- Vibrant Green Divider Line (Exact match to Image 1) -->
+        <!-- Vibrant Green Divider Line -->
         <div class="h-[3px] w-full bg-[#008744] rounded-full mb-5"></div>
 
         <!-- Summary KPI Cards + Quick Markup Tool -->
@@ -267,7 +282,7 @@
                 <p class="text-sm text-slate-500 mt-1">Tente limpar os filtros de pesquisa ou cadastre um novo item abaixo.</p>
             </div>
 
-            <!-- Quick Add Row at the Bottom of the Table (Future Expansion Space) -->
+            <!-- Quick Add Row at the Bottom of the Table -->
             <div class="bg-slate-50/90 border-t-2 border-dashed border-slate-300 p-3">
                 <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-center">
                     <div class="lg:col-span-1">
@@ -328,10 +343,9 @@
         </footer>
     </div>
 
-    <!-- Modal: Google Sheets Integration (Apps Script Web App) -->
+    <!-- Modal: Google Sheets Integration -->
     <div id="sheetsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden border border-slate-200 my-auto">
-            <!-- Modal Header -->
             <div class="bg-[#008744] text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-cloud-arrow-up text-xl text-emerald-200"></i>
@@ -346,7 +360,6 @@
             </div>
 
             <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-                <!-- Connection URL Input -->
                 <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between">
                         <label for="appsScriptUrlInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
@@ -379,7 +392,6 @@
                     </div>
                 </div>
 
-                <!-- Step by step guide -->
                 <div class="space-y-2.5">
                     <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-emerald-100 text-[#008744] flex items-center justify-center text-xs font-black">?</span>
@@ -396,7 +408,6 @@
                     </ol>
                 </div>
 
-                <!-- Apps Script Code Box + Copy Button -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">
@@ -418,7 +429,6 @@
     <!-- Modal for Adding / Editing Item -->
     <div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border border-slate-200 animate-fade-in">
-            <!-- Modal Header -->
             <div class="bg-[#008744] text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-network-wired text-lg text-emerald-200"></i>
@@ -429,7 +439,6 @@
                 </button>
             </div>
 
-            <!-- Modal Form -->
             <form id="itemForm" onsubmit="saveModalItem(event)" class="p-6 space-y-4">
                 <input type="hidden" id="editItemId">
 
@@ -452,7 +461,6 @@
                         class="w-full px-3 py-2.5 text-sm font-medium border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
                 </div>
 
-                <!-- Pricing Highlight Box inside Modal -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Preço de Custo (R$/m)</label>
@@ -497,7 +505,6 @@
                         class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
                 </div>
 
-                <!-- Modal Footer -->
                 <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
                     <button type="button" onclick="closeItemModal()"
                         class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
@@ -513,7 +520,7 @@
         </div>
     </div>
 
-    <!-- Confirmation Dialog Modal (No browser confirm()) -->
+    <!-- Confirmation Dialog Modal -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200">
             <div class="flex items-center gap-3 text-amber-600 mb-3">
@@ -535,7 +542,7 @@
     </div>
 
     <script>
-        // Storage Keys & Permanent Default Cloud URL
+        // Storage Keys & Permanent Default Cloud URL (exact URL from your Apps Script deployment)
         const STORAGE_KEY = 'inova_informatica_estoque_v1';
         const SHEETS_URL_KEY = 'inova_informatica_sheets_url_v2';
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvnVZAOXRFTn3pq5cYdfPyF7_suhr5d22NR8WHMPWlDjXvcaIHWP8b4otsOU1h6wBueA/exec';
@@ -558,40 +565,6 @@ function getOrCreateSheet_() {
 
 function doGet(e) {
   var sheet = getOrCreateSheet_();
-  
-  // Permite salvar dados via GET (?action=save&data=...) para evitar bloqueio CORS/Redirect do Google
-  if (e && e.parameter && e.parameter.action === 'save' && e.parameter.data) {
-    try {
-      var items = JSON.parse(e.parameter.data);
-      if (sheet.getLastRow() >= 2) {
-        sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).clearContent();
-      }
-      if (items.length > 0) {
-        var rows = items.map(function(item) {
-          return [
-            item.code || '',
-            item.product || '',
-            item.brand || '',
-            Number(item.cost) || 0,
-            Number(item.sale) || 0,
-            String(item.lances || '0'),
-            Number(item.total) || 0,
-            Number(item.min) || 10,
-            item.location || ''
-          ];
-        });
-        sheet.getRange(2, 1, rows.length, 9).setValues(rows);
-      }
-      return ContentService
-        .createTextOutput(JSON.stringify({ status: 'ok', saved: items.length }))
-        .setMimeType(ContentService.MimeType.JSON);
-    } catch (err) {
-      return ContentService
-        .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-  }
-
   var lastRow = sheet.getLastRow();
   var items = [];
   if (lastRow >= 2) {
@@ -623,7 +596,6 @@ function doPost(e) {
     var items = payload.items || [];
     var sheet = getOrCreateSheet_();
     
-    // Limpa dados antigos mantendo cabeçalho
     if (sheet.getLastRow() >= 2) {
       sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).clearContent();
     }
@@ -655,184 +627,24 @@ function doPost(e) {
   }
 }`;
 
-        // Initial Data extracted exactly from Image 2
+        // Initial Data
         const INITIAL_DATA = [
-            {
-                id: 'item-1',
-                code: '18610',
-                product: 'CABO COM FIBRAS OPTICAS-CFOA-SM-AS120-S 6FO NR KP',
-                brand: 'PRYSMIAN',
-                cost: 1.72,
-                sale: 2.60,
-                lances: '1440',
-                min: 10,
-                location: 'Sobra Obra Tapejara ( Bobina esta na Obra Muralha Toda )'
-            },
-            {
-                id: 'item-2',
-                code: '17694',
-                product: 'CABO FIBRA OPTICA - CFOA SM ASU120S GREEN 12FO NR',
-                brand: 'PRYSMIAN',
-                cost: 2.68,
-                sale: 4.00,
-                lances: '129',
-                min: 10,
-                location: 'Sobra Obra Celulose link optico 07/02/2026 ( Garagem )'
-            },
-            {
-                id: 'item-3',
-                code: '16725',
-                product: 'CABO OPTICO CFOT-SM-UTR 06FO COG',
-                brand: 'PRYSMIAN',
-                cost: 8.18,
-                sale: 12.30,
-                lances: '670',
-                min: 10,
-                location: 'Sobra Obra Tapejara ( Esta MP5 Bobina Toda )'
-            },
-            {
-                id: 'item-4',
-                code: '19581',
-                product: 'CABO OPTICO CFOA-MM-DDR-S 24F (50) OM3 TS (PFV) LSZH',
-                brand: 'KLINT',
-                cost: 4.61,
-                sale: 6.90,
-                lances: '643+110+82',
-                min: 10,
-                location: 'Sobra Obra Celulose MP5'
-            },
-            {
-                id: 'item-5',
-                code: '17413',
-                product: 'CABO OPTICO CFOA-SM-DDR-S 08FO',
-                brand: 'PRYSMIAN',
-                cost: 3.72,
-                sale: 5.60,
-                lances: '360',
-                min: 10,
-                location: 'Sobra Obra XAXIM'
-            },
-            {
-                id: 'item-6',
-                code: '19234',
-                product: 'CABO OPTICO CFOT-SM-EO 12F LSZH (FIBER-LAN INDOOR/OUTDOOR)',
-                brand: 'PLANTEC DISTI',
-                cost: 8.27,
-                sale: 12.40,
-                lances: '123+122',
-                min: 10,
-                location: 'Sobra Obra Rotesma'
-            },
-            {
-                id: 'item-7',
-                code: '19502',
-                product: 'CABO F/UTP 4PX23AWG CAT6A OUTDOOR PRETO',
-                brand: 'COMMSCOPE',
-                cost: 22.00,
-                sale: 33.00,
-                lances: '254',
-                min: 10,
-                location: 'Sobra Obra Tapejara'
-            },
-            {
-                id: 'item-8',
-                code: '19367',
-                product: 'CABO DADO FIBRAS OTIC-CFOA-SM-AREU-G 06FO',
-                brand: 'DCA DELTA',
-                cost: 7.43,
-                sale: 11.15,
-                lances: '360',
-                min: 10,
-                location: 'Sobra Obra Ceraça'
-            },
-            {
-                id: 'item-9',
-                code: '15637',
-                product: 'Cabo DDR 12FO',
-                brand: 'PRYSMIAN',
-                cost: 4.33,
-                sale: 6.50,
-                lances: '148',
-                min: 10,
-                location: 'Inova'
-            },
-            {
-                id: 'item-10',
-                code: '1010',
-                product: 'CABO DE FIBRA ÓPTICA 550 OM4 MULTIMODO (MM) DE 12 FIBRAS',
-                brand: 'COMMSCOPE',
-                cost: 42.45,
-                sale: 63.70,
-                lances: '180',
-                min: 10,
-                location: 'Sem Código pq foi Faturamento Direto para Cliente'
-            },
-            {
-                id: 'item-11',
-                code: '17634',
-                product: 'CABO SM 02F LSZH (FIBER-LAN INDOOR/OUTDOOR)',
-                brand: 'FURUKAWA',
-                cost: 7.43,
-                sale: 11.15,
-                lances: '53',
-                min: 10,
-                location: 'Inova'
-            },
-            {
-                id: 'item-12',
-                code: '8144',
-                product: 'CABO FIBRA OPTICO CFOT MM(50) 06FO SOHOPUS',
-                brand: 'FURUKAWA',
-                cost: 5.26,
-                sale: 7.90,
-                lances: '95',
-                min: 10,
-                location: 'Inova'
-            },
-            {
-                id: 'item-13',
-                code: '3607',
-                product: 'CABO OPTICO SM CFOA DDR-S 06FO',
-                brand: 'KLINT',
-                cost: 5.95,
-                sale: 8.95,
-                lances: '101',
-                min: 10,
-                location: 'Sobra Obra AURORA FASCH I'
-            },
-            {
-                id: 'item-14',
-                code: '13009',
-                product: 'CABO AUT. 06 FIBRAS CFOA-SM-ASU 120 NR',
-                brand: 'FIBRACEM',
-                cost: 1.71,
-                sale: 2.60,
-                lances: '111',
-                min: 10,
-                location: 'Sobra Obra Ceraça 20/12/24'
-            },
-            {
-                id: 'item-15',
-                code: '17412',
-                product: 'Cabo CFOA 04 FO S/Dados',
-                brand: 'S/Dados Sistema',
-                cost: 3.30,
-                sale: 4.95,
-                lances: '114',
-                min: 10,
-                location: 'Inova'
-            },
-            {
-                id: 'item-16',
-                code: '18676',
-                product: 'CABO OPTICO CFOT-MM(50) UT 04F COG',
-                brand: 'SOHOPLUS',
-                cost: 4.60,
-                sale: 6.90,
-                lances: '0',
-                min: 10,
-                location: 'Sobra Obra Parati RTEC'
-            }
+            { id: 'item-1', code: '18610', product: 'CABO COM FIBRAS OPTICAS-CFOA-SM-AS120-S 6FO NR KP', brand: 'PRYSMIAN', cost: 1.72, sale: 2.60, lances: '1440', min: 10, location: 'Sobra Obra Tapejara ( Bobina esta na Obra Muralha Toda )' },
+            { id: 'item-2', code: '17694', product: 'CABO FIBRA OPTICA - CFOA SM ASU120S GREEN 12FO NR', brand: 'PRYSMIAN', cost: 2.68, sale: 4.00, lances: '129', min: 10, location: 'Sobra Obra Celulose link optico 07/02/2026 ( Garagem )' },
+            { id: 'item-3', code: '16725', product: 'CABO OPTICO CFOT-SM-UTR 06FO COG', brand: 'PRYSMIAN', cost: 8.18, sale: 12.30, lances: '670', min: 10, location: 'Sobra Obra Tapejara ( Esta MP5 Bobina Toda )' },
+            { id: 'item-4', code: '19581', product: 'CABO OPTICO CFOA-MM-DDR-S 24F (50) OM3 TS (PFV) LSZH', brand: 'KLINT', cost: 4.61, sale: 6.90, lances: '643+110+82', min: 10, location: 'Sobra Obra Celulose MP5' },
+            { id: 'item-5', code: '17413', product: 'CABO OPTICO CFOA-SM-DDR-S 08FO', brand: 'PRYSMIAN', cost: 3.72, sale: 5.60, lances: '360', min: 10, location: 'Sobra Obra XAXIM' },
+            { id: 'item-6', code: '19234', product: 'CABO OPTICO CFOT-SM-EO 12F LSZH (FIBER-LAN INDOOR/OUTDOOR)', brand: 'PLANTEC DISTI', cost: 8.27, sale: 12.40, lances: '123+122', min: 10, location: 'Sobra Obra Rotesma' },
+            { id: 'item-7', code: '19502', product: 'CABO F/UTP 4PX23AWG CAT6A OUTDOOR PRETO', brand: 'COMMSCOPE', cost: 22.00, sale: 33.00, lances: '254', min: 10, location: 'Sobra Obra Tapejara' },
+            { id: 'item-8', code: '19367', product: 'CABO DADO FIBRAS OTIC-CFOA-SM-AREU-G 06FO', brand: 'DCA DELTA', cost: 7.43, sale: 11.15, lances: '360', min: 10, location: 'Sobra Obra Ceraça' },
+            { id: 'item-9', code: '15637', product: 'Cabo DDR 12FO', brand: 'PRYSMIAN', cost: 4.33, sale: 6.50, lances: '148', min: 10, location: 'Inova' },
+            { id: 'item-10', code: '1010', product: 'CABO DE FIBRA ÓPTICA 550 OM4 MULTIMODO (MM) DE 12 FIBRAS', brand: 'COMMSCOPE', cost: 42.45, sale: 63.70, lances: '180', min: 10, location: 'Sem Código pq foi Faturamento Direto para Cliente' },
+            { id: 'item-11', code: '17634', product: 'CABO SM 02F LSZH (FIBER-LAN INDOOR/OUTDOOR)', brand: 'FURUKAWA', cost: 7.43, sale: 11.15, lances: '53', min: 10, location: 'Inova' },
+            { id: 'item-12', code: '8144', product: 'CABO FIBRA OPTICO CFOT MM(50) 06FO SOHOPUS', brand: 'FURUKAWA', cost: 5.26, sale: 7.90, lances: '95', min: 10, location: 'Inova' },
+            { id: 'item-13', code: '3607', product: 'CABO OPTICO SM CFOA DDR-S 06FO', brand: 'KLINT', cost: 5.95, sale: 8.95, lances: '101', min: 10, location: 'Sobra Obra AURORA FASCH I' },
+            { id: 'item-14', code: '13009', product: 'CABO AUT. 06 FIBRAS CFOA-SM-ASU 120 NR', brand: 'FIBRACEM', cost: 1.71, sale: 2.60, lances: '111', min: 10, location: 'Sobra Obra Ceraça 20/12/24' },
+            { id: 'item-15', code: '17412', product: 'Cabo CFOA 04 FO S/Dados', brand: 'S/Dados Sistema', cost: 3.30, sale: 4.95, lances: '114', min: 10, location: 'Inova' },
+            { id: 'item-16', code: '18676', product: 'CABO OPTICO CFOT-MM(50) UT 04F COG', brand: 'SOHOPLUS', cost: 4.60, sale: 6.90, lances: '0', min: 10, location: 'Sobra Obra Parati RTEC' }
         ];
 
         // App State
@@ -859,7 +671,6 @@ function doPost(e) {
             }
         });
 
-        // Update UI indicators for Google Sheets Cloud Sync
         function updateCloudStatusUI() {
             const btn = document.getElementById('sheetsHeaderBtn');
             const badge = document.getElementById('cloudStatusBadge');
@@ -895,7 +706,6 @@ function doPost(e) {
             }
         }
 
-        // Google Sheets Modal Controls
         function openSheetsModal() {
             document.getElementById('appsScriptUrlInput').value = sheetsWebAppUrl || DEFAULT_SCRIPT_URL;
             updateCloudStatusUI();
@@ -944,7 +754,6 @@ function doPost(e) {
             await pullFromSheets(true);
         }
 
-        // Helper to detect sandboxed preview iframe (blob: or null origin)
         function isSandboxedPreview() {
             return window.location.protocol === 'blob:' || window.location.origin === 'null';
         }
@@ -970,7 +779,6 @@ function doPost(e) {
                         renderTable();
                         if (notify) showToast(`Sincronizado! ${data.items.length} itens carregados da planilha.`, 'success');
                     } else {
-                        // Sheet is empty, push initial/local items to initialize it
                         await pushLocalToSheets(notify);
                     }
                 } else {
@@ -982,7 +790,7 @@ function doPost(e) {
             }
         }
 
-        // Push current items to Google Sheets using reliable GET parameter sync
+        // Push current items to Google Sheets using reliable POST (text/plain avoids CORS preflight and URL length limits)
         async function pushLocalToSheets(notify = false) {
             const inputEl = document.getElementById('appsScriptUrlInput');
             const candidateUrl = (inputEl && !document.getElementById('sheetsModal').classList.contains('hidden') && inputEl.value.trim())
@@ -1019,10 +827,13 @@ function doPost(e) {
 
             try {
                 if (notify) showToast('Gravando na Planilha Google...', 'info');
-                const encodedData = encodeURIComponent(JSON.stringify(itemsPayload));
-                const syncUrl = `${sheetsWebAppUrl}?action=save&data=${encodedData}&t=${Date.now()}`;
-                
-                const response = await fetch(syncUrl, { method: 'GET' });
+                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify({ items: itemsPayload })
+                });
                 const result = await response.json();
 
                 if (result && result.status === 'ok') {
@@ -1033,12 +844,11 @@ function doPost(e) {
             } catch (error) {
                 console.warn('Aviso ao enviar para Google Planilhas:', error);
                 if (notify) {
-                    showToast('Erro ao gravar na Planilha Google. Verifique a implantação do Apps Script.', 'error');
+                    showToast('Erro ao gravar na Planilha Google. Verifique a permissão "Qualquer pessoa" no Apps Script.', 'error');
                 }
             }
         }
 
-        // Load data from localStorage or seed initial data
         function loadFromStorage(syncOnSeed = false) {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -1059,7 +869,6 @@ function doPost(e) {
             }
         }
 
-        // Save to localStorage and sync to Google Sheets if connected
         function saveToStorage(showNotification = false) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
@@ -1077,13 +886,10 @@ function doPost(e) {
             saveToStorage(true);
         }
 
-        // Safely parse "Lances" expressions like "643+110+82" or "1440"
         function calculateTotalMeters(lancesStr) {
             if (lancesStr === null || lancesStr === undefined) return 0;
             const cleaned = String(lancesStr).replace(/,/g, '.').trim();
             if (!cleaned) return 0;
-
-            // Split by '+' and sum valid numbers
             const parts = cleaned.split('+');
             let sum = 0;
             for (const part of parts) {
@@ -1095,13 +901,11 @@ function doPost(e) {
             return Math.round(sum * 100) / 100;
         }
 
-        // Format currency BRL
         function formatBRL(value) {
             const num = parseFloat(value) || 0;
             return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        // Calculate profit margin percentage
         function calcMargin(cost, sale) {
             const c = parseFloat(cost) || 0;
             const s = parseFloat(sale) || 0;
@@ -1109,14 +913,12 @@ function doPost(e) {
             return Math.round(((s - c) / c) * 100);
         }
 
-        // Escape HTML to prevent XSS
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text || '';
             return div.innerHTML;
         }
 
-        // Filter Handlers
         function setStatusFilter(filter) {
             currentStatusFilter = filter;
             document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -1134,7 +936,6 @@ function doPost(e) {
             renderTable();
         }
 
-        // Render Table & KPIs
         function renderTable() {
             const tbody = document.getElementById('stockTableBody');
             const emptyState = document.getElementById('emptyState');
@@ -1142,16 +943,11 @@ function doPost(e) {
             const clearBtn = document.getElementById('clearSearchBtn');
             const query = searchInput.value.toLowerCase().trim();
 
-            if (query.length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
+            if (query.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
 
-            // Update KPIs across ALL items
             updateKPIs();
 
-            // Filter items
             const filtered = stockItems.filter(item => {
                 const total = calculateTotalMeters(item.lances);
                 const min = parseFloat(item.min) || 0;
@@ -1185,30 +981,21 @@ function doPost(e) {
                 const sale = parseFloat(item.sale) || 0;
                 const margin = calcMargin(cost, sale);
 
-                // Status badge logic
                 let statusBadge = '';
                 if (total <= 0) {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-700 border border-red-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>Zerado
-                    </span>`;
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-100 text-red-700 border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>Zerado</span>`;
                 } else if (total <= min) {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Baixo
-                    </span>`;
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Baixo</span>`;
                 } else {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>OK
-                    </span>`;
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>OK</span>`;
                 }
 
-                // Location badge style (highlight "Inova" vs "Obra")
                 const locText = item.location || 'Não informado';
                 const isInova = locText.toLowerCase().trim() === 'inova';
                 const locBadgeClass = isInova
                     ? 'bg-sky-50 text-sky-800 border-sky-200 font-semibold'
                     : 'bg-slate-100 text-slate-700 border-slate-200';
 
-                // Sale Price Highlight Pill
                 const salePillClass = sale > 0 ? 'venda-pill' : 'venda-pill-empty';
                 const marginTag = margin !== null
                     ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white ml-1">+${margin}%</span>`
@@ -1216,95 +1003,51 @@ function doPost(e) {
 
                 return `
                     <tr class="hover:bg-emerald-50/30 transition-colors ${idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white'}">
-                        <!-- Código -->
-                        <td class="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">
-                            #${escapeHtml(item.code)}
-                        </td>
-
-                        <!-- Produto -->
-                        <td class="py-3 px-3">
-                            <div class="font-semibold text-slate-900 leading-snug">
-                                ${escapeHtml(item.product)}
-                            </div>
-                        </td>
-
-                        <!-- Marca -->
-                        <td class="py-3 px-3">
-                            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                                ${escapeHtml(item.brand || '—')}
-                            </span>
-                        </td>
-
-                        <!-- Preço de Custo (Inline editable) -->
+                        <td class="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">#${escapeHtml(item.code)}</td>
+                        <td class="py-3 px-3"><div class="font-semibold text-slate-900 leading-snug">${escapeHtml(item.product)}</div></td>
+                        <td class="py-3 px-3"><span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(item.brand || '—')}</span></td>
                         <td class="py-3 px-3 text-right whitespace-nowrap">
                             <div class="inline-flex items-center justify-end gap-1 group">
                                 <span class="text-xs text-slate-400 font-medium">R$</span>
                                 <input type="number" step="0.01" min="0" value="${cost.toFixed(2)}"
                                     onchange="updateInlineField('${item.id}', 'cost', this.value)"
-                                    aria-label="Preço de custo"
                                     class="inline-edit-input w-20 text-right font-semibold text-slate-700 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 rounded px-1.5 py-1 text-sm transition">
                             </div>
                         </td>
-
-                        <!-- PREÇO DE VENDA (DESTAQUE CHAMATIVO) -->
                         <td class="py-2.5 px-3 text-center whitespace-nowrap bg-emerald-50/40">
                             <div class="${salePillClass} rounded-xl px-2.5 py-1.5 inline-flex items-center justify-center gap-1">
                                 <span class="text-xs font-extrabold text-emerald-700">R$</span>
                                 <input type="number" step="0.01" min="0" value="${sale > 0 ? sale.toFixed(2) : ''}" placeholder="0,00"
                                     onchange="updateInlineField('${item.id}', 'sale', this.value)"
-                                    aria-label="Preço de venda"
                                     class="w-20 text-right font-extrabold text-base text-emerald-950 bg-transparent focus:bg-white/90 focus:outline-none rounded px-1 py-0.5">
                                 ${marginTag}
                             </div>
                         </td>
-
-                        <!-- Lances (Inline editable) -->
                         <td class="py-3 px-3 text-center whitespace-nowrap">
                             <input type="text" value="${escapeHtml(item.lances)}"
                                 onchange="updateInlineField('${item.id}', 'lances', this.value)"
-                                title="Você pode digitar somas como 643+110+82"
                                 class="inline-edit-input w-28 text-center font-medium text-slate-700 bg-slate-100/70 hover:bg-white focus:bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs transition">
                         </td>
-
-                        <!-- Total (m) -->
                         <td class="py-3 px-3 text-right whitespace-nowrap">
                             <span class="font-extrabold text-slate-900 text-sm">${total.toLocaleString('pt-BR')}</span>
                             <span class="text-xs text-slate-500 font-semibold">m</span>
                         </td>
-
-                        <!-- Mínimo -->
                         <td class="py-3 px-3 text-center whitespace-nowrap">
                             <input type="number" min="0" value="${min}"
                                 onchange="updateInlineField('${item.id}', 'min', this.value)"
                                 class="inline-edit-input w-14 text-center text-xs font-semibold text-slate-600 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 rounded py-1">
                         </td>
-
-                        <!-- Localização / Obra -->
                         <td class="py-3 px-3">
                             <div class="flex items-start gap-1.5">
                                 <i class="fa-solid fa-location-dot text-xs mt-1 ${isInova ? 'text-sky-600' : 'text-amber-600'}"></i>
-                                <span class="text-xs px-2 py-1 rounded-md border ${locBadgeClass} leading-snug">
-                                    ${escapeHtml(locText)}
-                                </span>
+                                <span class="text-xs px-2 py-1 rounded-md border ${locBadgeClass} leading-snug">${escapeHtml(locText)}</span>
                             </div>
                         </td>
-
-                        <!-- Status -->
-                        <td class="py-3 px-3 text-center whitespace-nowrap">
-                            ${statusBadge}
-                        </td>
-
-                        <!-- Ações -->
+                        <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
                         <td class="py-3 px-3 text-center whitespace-nowrap">
                             <div class="inline-flex items-center gap-1">
-                                <button onclick="openItemModal('${item.id}')" title="Editar item completo"
-                                    class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">
-                                    <i class="fa-solid fa-pen-to-square"></i>
-                                </button>
-                                <button onclick="confirmDeleteItem('${item.id}')" title="Excluir item"
-                                    class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
+                                <button onclick="openItemModal('${item.id}')" title="Editar item completo" class="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"><i class="fa-solid fa-pen-to-square"></i></button>
+                                <button onclick="confirmDeleteItem('${item.id}')" title="Excluir item" class="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition"><i class="fa-solid fa-trash-can"></i></button>
                             </div>
                         </td>
                     </tr>
@@ -1312,45 +1055,34 @@ function doPost(e) {
             }).join('');
         }
 
-        // Update Summary KPI Cards
         function updateKPIs() {
-            let totalMeters = 0;
-            let totalCostVal = 0;
-            let totalSaleVal = 0;
-
+            let totalMeters = 0, totalCostVal = 0, totalSaleVal = 0;
             for (const item of stockItems) {
                 const m = calculateTotalMeters(item.lances);
-                const c = parseFloat(item.cost) || 0;
-                const s = parseFloat(item.sale) || 0;
                 totalMeters += m;
-                totalCostVal += m * c;
-                totalSaleVal += m * s;
+                totalCostVal += m * (parseFloat(item.cost) || 0);
+                totalSaleVal += m * (parseFloat(item.sale) || 0);
             }
-
             document.getElementById('kpiTotalItems').textContent = stockItems.length;
             document.getElementById('kpiTotalMeters').textContent = `${totalMeters.toLocaleString('pt-BR')} m`;
             document.getElementById('kpiTotalCost').textContent = formatBRL(totalCostVal);
             document.getElementById('kpiTotalSale').textContent = formatBRL(totalSaleVal);
         }
 
-        // Inline Edit Handler
         function updateInlineField(id, field, rawValue) {
             const idx = stockItems.findIndex(i => i.id === id);
             if (idx === -1) return;
-
             if (field === 'cost' || field === 'sale' || field === 'min') {
                 const num = parseFloat(rawValue);
                 stockItems[idx][field] = isNaN(num) || num < 0 ? 0 : num;
             } else {
                 stockItems[idx][field] = String(rawValue).trim();
             }
-
             saveToStorage(false);
             renderTable();
             showToast('Alteração salva automaticamente', 'info');
         }
 
-        // Quick Add Row Handler
         function handleQuickAdd(event) {
             event.preventDefault();
             const code = document.getElementById('qaCode').value.trim();
@@ -1361,68 +1093,42 @@ function doPost(e) {
             const lances = document.getElementById('qaLances').value.trim() || '0';
             const location = document.getElementById('qaLocation').value.trim() || 'Inova';
 
-            // Auto-suggest sale price if user entered cost but left sale empty
             if (cost > 0 && sale === 0) {
                 const margin = parseFloat(document.getElementById('globalMarginInput').value) || 0;
-                if (margin > 0) {
-                    sale = Math.round(cost * (1 + margin / 100) * 100) / 100;
-                }
+                if (margin > 0) sale = Math.round(cost * (1 + margin / 100) * 100) / 100;
             }
 
-            const newItem = {
-                id: 'item-' + Date.now(),
-                code,
-                product,
-                brand: brand.toUpperCase(),
-                cost,
-                sale,
-                lances,
-                min: 10,
-                location
-            };
-
-            stockItems.push(newItem);
-            saveToStorage(false);
+            stockItems.push({ id: 'item-' + Date.now(), code, product, brand: brand.toUpperCase(), cost, sale, lances, min: 10, location });
+            saveToStorage(true);
             renderTable();
-
-            // Clear quick add form
             document.getElementById('quickAddForm').reset();
             showToast(`Item #${code} adicionado ao estoque!`, 'success');
         }
 
-        // Apply Global Margin to all items
         function applyGlobalMargin() {
             const margin = parseFloat(document.getElementById('globalMarginInput').value);
             if (isNaN(margin) || margin < 0) {
                 showToast('Informe uma porcentagem de margem válida.', 'error');
                 return;
             }
-
             openConfirmModal(
                 'Aplicar Margem de Lucro em Lote',
                 `Deseja recalcular o Preço de Venda de todos os ${stockItems.length} itens aplicando +${margin}% sobre o Preço de Custo?`,
                 () => {
                     stockItems = stockItems.map(item => {
                         const c = parseFloat(item.cost) || 0;
-                        if (c > 0) {
-                            const newSale = Math.round(c * (1 + margin / 100) * 100) / 100;
-                            return { ...item, sale: newSale };
-                        }
-                        return item;
+                        return c > 0 ? { ...item, sale: Math.round(c * (1 + margin / 100) * 100) / 100 } : item;
                     });
-                    saveToStorage(false);
+                    saveToStorage(true);
                     renderTable();
-                    showToast(`Margem de +${margin}% aplicada a todos os preços de venda!`, 'success');
                 }
             );
         }
 
-        // Modal Logic (Add / Edit)
         function openItemModal(itemId = null) {
             const modal = document.getElementById('itemModal');
             const title = document.getElementById('modalTitle');
-            const form = document.getElementById('itemForm');
-            form.reset();
+            document.getElementById('itemForm').reset();
 
             if (itemId) {
                 const item = stockItems.find(i => i.id === itemId);
@@ -1442,7 +1148,6 @@ function doPost(e) {
                 document.getElementById('editItemId').value = '';
                 document.getElementById('modalMin').value = 10;
             }
-
             previewModalTotal();
             updateModalMarginBadge();
             modal.classList.remove('hidden');
@@ -1453,8 +1158,7 @@ function doPost(e) {
         }
 
         function previewModalTotal() {
-            const lancesVal = document.getElementById('modalLances').value;
-            const total = calculateTotalMeters(lancesVal);
+            const total = calculateTotalMeters(document.getElementById('modalLances').value);
             document.getElementById('modalTotalPreview').textContent = `${total.toLocaleString('pt-BR')} m`;
         }
 
@@ -1462,8 +1166,6 @@ function doPost(e) {
             const cost = parseFloat(document.getElementById('modalCost').value) || 0;
             const saleInput = document.getElementById('modalSale');
             const editId = document.getElementById('editItemId').value;
-
-            // Auto-fill sale price on new items using global margin
             if (!editId && cost > 0) {
                 const margin = parseFloat(document.getElementById('globalMarginInput').value) || 50;
                 saleInput.value = (Math.round(cost * (1 + margin / 100) * 100) / 100).toFixed(2);
@@ -1472,11 +1174,8 @@ function doPost(e) {
         }
 
         function updateModalMarginBadge() {
-            const cost = parseFloat(document.getElementById('modalCost').value) || 0;
-            const sale = parseFloat(document.getElementById('modalSale').value) || 0;
-            const badge = document.getElementById('modalMarginBadge');
-            const m = calcMargin(cost, sale);
-            badge.textContent = m !== null ? `Margem: +${m}%` : 'Margem: —';
+            const m = calcMargin(document.getElementById('modalCost').value, document.getElementById('modalSale').value);
+            document.getElementById('modalMarginBadge').textContent = m !== null ? `Margem: +${m}%` : 'Margem: —';
         }
 
         function saveModalItem(event) {
@@ -1495,36 +1194,26 @@ function doPost(e) {
 
             if (editId) {
                 const idx = stockItems.findIndex(i => i.id === editId);
-                if (idx !== -1) {
-                    stockItems[idx] = { ...stockItems[idx], ...itemData };
-                    showToast(`Item #${itemData.code} atualizado!`, 'success');
-                }
+                if (idx !== -1) stockItems[idx] = { ...stockItems[idx], ...itemData };
             } else {
-                stockItems.unshift({
-                    id: 'item-' + Date.now(),
-                    ...itemData
-                });
-                showToast(`Novo item #${itemData.code} cadastrado!`, 'success');
+                stockItems.unshift({ id: 'item-' + Date.now(), ...itemData });
             }
 
-            saveToStorage(false);
+            saveToStorage(true);
             renderTable();
             closeItemModal();
         }
 
-        // Delete & Reset Confirmations
         function confirmDeleteItem(id) {
             const item = stockItems.find(i => i.id === id);
             if (!item) return;
-
             openConfirmModal(
                 'Excluir Item do Estoque',
                 `Tem certeza que deseja remover "${item.product}" (Cód. #${item.code})?`,
                 () => {
                     stockItems = stockItems.filter(i => i.id !== id);
-                    saveToStorage(false);
+                    saveToStorage(true);
                     renderTable();
-                    showToast(`Item #${item.code} removido.`, 'info');
                 }
             );
         }
@@ -1535,9 +1224,8 @@ function doPost(e) {
                 'Isso substituirá os dados atuais pela lista original da planilha enviada. Deseja continuar?',
                 () => {
                     stockItems = JSON.parse(JSON.stringify(INITIAL_DATA));
-                    saveToStorage(false);
+                    saveToStorage(true);
                     renderTable();
-                    showToast('Dados originais restaurados com sucesso!', 'success');
                 }
             );
         }
@@ -1545,8 +1233,7 @@ function doPost(e) {
         function openConfirmModal(title, message, onConfirm) {
             document.getElementById('confirmTitle').textContent = title;
             document.getElementById('confirmMessage').textContent = message;
-            const btn = document.getElementById('confirmActionBtn');
-            btn.onclick = () => {
+            document.getElementById('confirmActionBtn').onclick = () => {
                 onConfirm();
                 closeConfirmModal();
             };
@@ -1557,21 +1244,8 @@ function doPost(e) {
             document.getElementById('confirmModal').classList.add('hidden');
         }
 
-        // Export to CSV (Excel / Google Sheets compatible with UTF-8 BOM)
         function exportToCSV() {
-            const headers = [
-                'Código',
-                'Produto',
-                'Marca',
-                'Preço Custo (R$)',
-                'Preço Venda (R$)',
-                'Lances',
-                'Total (m)',
-                'Mínimo',
-                'Localização / Obra',
-                'Status'
-            ];
-
+            const headers = ['Código', 'Produto', 'Marca', 'Preço Custo (R$)', 'Preço Venda (R$)', 'Lances', 'Total (m)', 'Mínimo', 'Localização / Obra', 'Status'];
             const rows = stockItems.map(item => {
                 const total = calculateTotalMeters(item.lances);
                 const min = parseFloat(item.min) || 0;
@@ -1589,28 +1263,23 @@ function doPost(e) {
                     status
                 ].join(';');
             });
-
             const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
             link.href = url;
-            link.download = `Estoque_Inova_Informatica_${today}.csv`;
+            link.download = `Estoque_Inova_Informatica_${new Date().toISOString().slice(0, 10)}.csv`;
             link.click();
             URL.revokeObjectURL(url);
             showToast('Planilha Excel/CSV exportada!', 'success');
         }
 
-        // Export & Import JSON Backup
         function exportBackupJSON() {
-            const dataStr = JSON.stringify(stockItems, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(stockItems, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
             link.href = url;
-            link.download = `Backup_Estoque_Inova_${today}.json`;
+            link.download = `Backup_Estoque_Inova_${new Date().toISOString().slice(0, 10)}.json`;
             link.click();
             URL.revokeObjectURL(url);
             showToast('Backup JSON baixado com sucesso!', 'success');
@@ -1619,16 +1288,14 @@ function doPost(e) {
         function importBackup(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (Array.isArray(imported)) {
                         stockItems = imported;
-                        saveToStorage(false);
+                        saveToStorage(true);
                         renderTable();
-                        showToast(`Backup restaurado (${imported.length} itens)!`, 'success');
                     } else {
                         showToast('Arquivo de backup inválido.', 'error');
                     }
@@ -1640,36 +1307,27 @@ function doPost(e) {
             reader.readAsText(file);
         }
 
-        // Toast Feedback Helper
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-
             const colors = {
                 success: 'bg-[#008744] text-white border-emerald-700',
                 info: 'bg-slate-800 text-white border-slate-700',
                 error: 'bg-red-600 text-white border-red-700'
             };
-
             const icons = {
                 success: 'fa-circle-check',
                 info: 'fa-circle-info',
                 error: 'fa-circle-exclamation'
             };
-
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-
             container.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
-            }, 2600);
+            }, 3000);
         }
     </script>
 </body>
