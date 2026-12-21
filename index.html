@@ -541,119 +541,7 @@
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvnVZAOXRFTn3pq5cYdfPyF7_suhr5d22NR8WHMPWlDjXvcaIHWP8b4otsOU1h6wBueA/exec';
 
         // Google Apps Script Template Ready to Copy
-        const GOOGLE_APPS_SCRIPT_CODE = `// INOVA INFORMÁTICA - INTEGRAÇÃO GOOGLE PLANILHAS (ABA: Estoque)
-// Colunas: Código | Produto | Marca | Custo | PrecoVenda | Lances | Total | Minimo | Localizacao
-
-function getOrCreateSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName('Estoque');
-  if (!sheet) {
-    sheet = ss.insertSheet('Estoque');
-    sheet.appendRow(['Código', 'Produto', 'Marca', 'Custo', 'PrecoVenda', 'Lances', 'Total', 'Minimo', 'Localizacao']);
-    sheet.getRange('A1:I1').setFontWeight('bold').setBackground('#008744').setFontColor('#ffffff');
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
-}
-
-function doGet(e) {
-  var sheet = getOrCreateSheet_();
-  
-  // Permite salvar dados via GET (?action=save&data=...) para evitar bloqueio CORS/Redirect do Google
-  if (e && e.parameter && e.parameter.action === 'save' && e.parameter.data) {
-    try {
-      var items = JSON.parse(e.parameter.data);
-      if (sheet.getLastRow() >= 2) {
-        sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).clearContent();
-      }
-      if (items.length > 0) {
-        var rows = items.map(function(item) {
-          return [
-            item.code || '',
-            item.product || '',
-            item.brand || '',
-            Number(item.cost) || 0,
-            Number(item.sale) || 0,
-            String(item.lances || '0'),
-            Number(item.total) || 0,
-            Number(item.min) || 10,
-            item.location || ''
-          ];
-        });
-        sheet.getRange(2, 1, rows.length, 9).setValues(rows);
-      }
-      return ContentService
-        .createTextOutput(JSON.stringify({ status: 'ok', saved: items.length }))
-        .setMimeType(ContentService.MimeType.JSON);
-    } catch (err) {
-      return ContentService
-        .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-  }
-
-  var lastRow = sheet.getLastRow();
-  var items = [];
-  if (lastRow >= 2) {
-    var data = sheet.getRange(2, 1, lastRow - 1, 9).getValues();
-    for (var i = 0; i < data.length; i++) {
-      var row = data[i];
-      if (!row[0] && !row[1]) continue;
-      items.push({
-        id: 'sheet-' + (i + 1) + '-' + String(row[0]),
-        code: String(row[0] || ''),
-        product: String(row[1] || ''),
-        brand: String(row[2] || ''),
-        cost: Number(row[3]) || 0,
-        sale: Number(row[4]) || 0,
-        lances: String(row[5] || '0'),
-        min: Number(row[7]) || 10,
-        location: String(row[8] || 'Inova')
-      });
-    }
-  }
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', items: items }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  try {
-    var payload = JSON.parse(e.postData.contents);
-    var items = payload.items || [];
-    var sheet = getOrCreateSheet_();
-    
-    // Limpa dados antigos mantendo cabeçalho
-    if (sheet.getLastRow() >= 2) {
-      sheet.getRange(2, 1, sheet.getLastRow() - 1, 9).clearContent();
-    }
-    
-    if (items.length > 0) {
-      var rows = items.map(function(item) {
-        return [
-          item.code || '',
-          item.product || '',
-          item.brand || '',
-          Number(item.cost) || 0,
-          Number(item.sale) || 0,
-          String(item.lances || '0'),
-          Number(item.total) || 0,
-          Number(item.min) || 10,
-          item.location || ''
-        ];
-      });
-      sheet.getRange(2, 1, rows.length, 9).setValues(rows);
-    }
-    
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok', saved: items.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
+        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Apps Script vinculado à planilha\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\nfunction aba() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw new Error('Vincule o script à planilha.');\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1,1,1,9).setValues([CAB]).setFontWeight('bold').setBackground('#008744').setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2,1,n-1,9).getValues().filter(r => r[0] !== '' || r[1] !== '').map((r,i) => ({\n    id:'gs-'+i, code:String(r[0]), product:String(r[1]), brand:String(r[2]),\n    cost:Number(r[3])||0, sale:Number(r[4])||0, lances:String(r[5] === '' ? '0' : r[5]),\n    total:Number(r[6])||0, min:r[7] === '' ? 10 : Number(r[7]), location:String(r[8])\n  }));\n}\nfunction versao(items) {\n  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(items)).map(b => ('0'+(b & 255).toString(16)).slice(-2)).join('');\n}\nfunction resposta(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction doGet() {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    const items = ler(aba());\n    return resposta({status:'ok', items:items, version:versao(items)});\n  } catch(e) { return resposta({status:'error', message:String(e)}); }\n  finally { if(lock.hasLock()) lock.releaseLock(); }\n}\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    const p = JSON.parse(e.postData.contents);\n    if (p.action !== 'replaceStock' || !Array.isArray(p.items) || p.items.length > 10000) throw new Error('Dados inválidos.');\n    if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n    const rows = p.items.map((x,i) => {\n      if (!x || !String(x.product || '').trim()) throw new Error('Produto inválido: '+(i+1));\n      return [String(x.code ?? ''),String(x.product),String(x.brand ?? ''),Number(x.cost)||0,Number(x.sale)||0,String(x.lances ?? '0'),Number(x.total)||0,x.min === '' || x.min == null ? 10 : Number(x.min),String(x.location ?? '')];\n    });\n    lock.waitLock(30000);\n    const sh = aba();\n    const atual = ler(sh);\n    if (p.version !== versao(atual)) return resposta({status:'conflict',message:'Outro usuário alterou a planilha. Recarregue antes de salvar.'});\n    const oldLast = sh.getLastRow();\n    if (rows.length) {\n      if (sh.getMaxRows() < rows.length+1) sh.insertRowsAfter(sh.getMaxRows(),rows.length+1-sh.getMaxRows());\n      sh.getRange(2,1,rows.length,9).setValues(rows);\n    }\n    if (oldLast > rows.length+1) sh.getRange(rows.length+2,1,oldLast-rows.length-1,9).clearContent();\n    SpreadsheetApp.flush();\n    const saved = ler(sh);\n    return resposta({status:'ok',saved:saved.length,version:versao(saved)});\n  } catch(e) { return resposta({status:'error',message:String(e)}); }\n  finally { if(lock.hasLock()) lock.releaseLock(); }\n}\nfunction testarAcesso() { Logger.log(aba().getName()); }\n";
 
         // Initial Data extracted exactly from Image 2
         const INITIAL_DATA = [
@@ -849,13 +737,15 @@ function doPost(e) {
             if (codeArea) {
                 codeArea.value = GOOGLE_APPS_SCRIPT_CODE;
             }
+            document.getElementById('stockTableBody').inert = true;
             updateCloudStatusUI();
             loadFromStorage(false);
             renderTable();
 
             // Auto-pull latest data from Google Sheets if connected
             if (sheetsWebAppUrl) {
-                await pullFromSheets(false);
+                document.body.inert = true;
+                try { await pullFromSheets(false); } finally { document.body.inert = false; document.getElementById('stockTableBody').inert = false; }
             }
         });
 
@@ -929,6 +819,7 @@ function doPost(e) {
                 showToast('Cole uma URL válida do Google Apps Script (https://script.google.com/...).', 'error');
                 return;
             }
+            cloudVersion = null;
             sheetsWebAppUrl = url;
             localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
             updateCloudStatusUI();
@@ -937,6 +828,7 @@ function doPost(e) {
         }
 
         async function restoreDefaultSheetsUrl() {
+            cloudVersion = null;
             sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
             document.getElementById('appsScriptUrlInput').value = DEFAULT_SCRIPT_URL;
             localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
@@ -949,93 +841,60 @@ function doPost(e) {
             return window.location.protocol === 'blob:' || window.location.origin === 'null';
         }
 
-        // Pull rows from Google Sheets (GET)
+        // Sincronização compartilhada: nunca gravar sem leitura válida.
+        let cloudVersion = null;
+        let syncQueue = Promise.resolve();
+        let syncBlocked = false;
+        let loadingCloud = false;
         async function pullFromSheets(notify = true) {
             if (!sheetsWebAppUrl) return;
-            if (isSandboxedPreview()) {
-                if (notify) {
-                    showToast('Modo prévia: baixe o arquivo HTML e abra no navegador para sincronizar com a planilha.', 'info');
-                }
-                return;
-            }
+            loadingCloud = true;
             try {
-                if (notify) showToast('Buscando dados no Google Planilhas...', 'info');
-                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, { method: 'GET' });
+                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {cache:'no-store'});
                 const data = await response.json();
-
-                if (data && data.status === 'ok' && Array.isArray(data.items)) {
-                    if (data.items.length > 0) {
-                        stockItems = data.items;
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-                        renderTable();
-                        if (notify) showToast(`Sincronizado! ${data.items.length} itens carregados da planilha.`, 'success');
-                    } else {
-                        // Sheet is empty, push initial/local items to initialize it
-                        await pushLocalToSheets(notify);
-                    }
-                } else {
-                    if (notify) showToast('Resposta inesperada da planilha. Verifique a implantação do Apps Script.', 'error');
+                if (data.status !== 'ok' || !Array.isArray(data.items) || !data.version) throw new Error('Resposta incompatível. Atualize a implantação do Apps Script.');
+                cloudVersion = data.version;
+                syncBlocked = false;
+                if (data.items.length) {
+                    stockItems = data.items;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
                 }
-            } catch (error) {
-                console.warn('Aviso ao ler Google Planilhas:', error);
-                if (notify) showToast('Não foi possível conectar ao Google Planilhas. Confira a URL e permissões.', 'error');
-            }
-        }
-
-        // Push current items to Google Sheets using reliable GET parameter sync
-        async function pushLocalToSheets(notify = false) {
-            const inputEl = document.getElementById('appsScriptUrlInput');
-            const candidateUrl = (inputEl && !document.getElementById('sheetsModal').classList.contains('hidden') && inputEl.value.trim())
-                ? inputEl.value.trim()
-                : sheetsWebAppUrl;
-
-            if (!candidateUrl) {
-                if (notify) showToast('Informe a URL do Google Apps Script antes de enviar.', 'error');
-                return;
-            }
-
-            if (candidateUrl !== sheetsWebAppUrl) {
-                sheetsWebAppUrl = candidateUrl;
-                localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
+                renderTable();
                 updateCloudStatusUI();
-            }
-
-            if (isSandboxedPreview()) {
-                if (notify) showToast('Salvo localmente! Abra pelo link do GitHub para sincronizar com todos os PCs.', 'info');
-                return;
-            }
-
-            const itemsPayload = stockItems.map(item => ({
-                code: item.code,
-                product: item.product,
-                brand: item.brand,
-                cost: item.cost,
-                sale: item.sale,
-                lances: item.lances,
-                total: calculateTotalMeters(item.lances),
-                min: item.min,
-                location: item.location
-            }));
-
-            try {
-                if (notify) showToast('Gravando na Planilha Google...', 'info');
-                const encodedData = encodeURIComponent(JSON.stringify(itemsPayload));
-                const syncUrl = `${sheetsWebAppUrl}?action=save&data=${encodedData}&t=${Date.now()}`;
-                
-                const response = await fetch(syncUrl, { method: 'GET' });
-                const result = await response.json();
-
-                if (result && result.status === 'ok') {
-                    if (notify) showToast(`Salvo na nuvem! (${result.saved} itens gravados na planilha)`, 'success');
-                } else {
-                    throw new Error(result?.message || 'Falha ao gravar na planilha');
-                }
+                if (notify) showToast(data.items.length ? 'Estoque carregado da planilha.' : 'Planilha vazia. Confira os dados locais e clique Salvar para iniciar.', 'info');
             } catch (error) {
-                console.warn('Aviso ao enviar para Google Planilhas:', error);
-                if (notify) {
-                    showToast('Erro ao gravar na Planilha Google. Verifique a implantação do Apps Script.', 'error');
-                }
+                cloudVersion = null;
+                syncBlocked = true;
+                document.getElementById('cloudStatusText').textContent = 'Falha na nuvem';
+                showToast('Falha ao ler a planilha: ' + error.message, 'error');
+            } finally { loadingCloud = false; }
+        }
+        function pushLocalToSheets(notify = false) {
+            if (!sheetsWebAppUrl || !cloudVersion || syncBlocked || loadingCloud) {
+                showToast('Sem conexão confirmada. Recarregue a página antes de salvar na nuvem.', 'error');
+                return Promise.resolve(false);
             }
+            const snapshot = stockItems.map(item => ({...item, total:calculateTotalMeters(item.lances)}));
+            const url = sheetsWebAppUrl;
+            syncQueue = syncQueue.then(async () => {
+                if (syncBlocked || url !== sheetsWebAppUrl) return false;
+                try {
+                    document.getElementById('cloudStatusText').textContent = 'Salvando...';
+                    const response = await fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'replaceStock',items:snapshot,version:cloudVersion,allowEmpty:snapshot.length===0})});
+                    const result = await response.json();
+                    if (result.status !== 'ok' || !result.version) throw new Error(result.message || 'Falha na gravação');
+                    cloudVersion = result.version;
+                    document.getElementById('cloudStatusText').textContent = 'Nuvem salva';
+                    if (notify) showToast('Gravado na planilha: '+result.saved+' itens.', 'success');
+                    return true;
+                } catch (error) {
+                    syncBlocked = true;
+                    document.getElementById('cloudStatusText').textContent = 'Falha na nuvem';
+                    showToast('Não foi possível confirmar a gravação: '+error.message+' Faça backup antes de recarregar.', 'error');
+                    return false;
+                }
+            });
+            return syncQueue;
         }
 
         // Load data from localStorage or seed initial data
@@ -1347,7 +1206,7 @@ function doPost(e) {
 
             saveToStorage(false);
             renderTable();
-            showToast('Alteração salva automaticamente', 'info');
+            showToast('Alteração local; sincronização em andamento.', 'info');
         }
 
         // Quick Add Row Handler
