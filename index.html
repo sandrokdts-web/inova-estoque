@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inova Informática — Estoque</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f8fafc;font-family:system-ui,sans-serif;color:#1e293b}main{max-width:480px;margin:20px;padding:30px;background:#fff;border:1px solid #e2e8f0;border-top:5px solid #008744;border-radius:12px;text-align:center;box-shadow:0 4px 20px #0f172a12}h1{color:#008744}a{display:inline-block;padding:12px 20px;border-radius:8px;background:#008744;color:white;text-decoration:none;font-weight:bold}</style></head><body><main><h1>Inova Informática</h1><p id="msg">Abrindo o estoque compartilhado…</p><a id="link" hidden>Acessar estoque</a></main><script>
 // Substitua somente o texto abaixo pelo /exec da NOVA implantação, após o teste em dois usuários.
-const APP_URL='COLE_AQUI_A_URL_EXEC_DA_NOVA_IMPLANTACAO';
+const APP_URL='https://script.google.com/macros/s/AKfycbzh6TQtElmctRRFHPFNubOYhJcuxKXGOA6LPCVYJtjPhuEi1aHnwdZhZ2m94HjqRPTa7g/exec';
 if(/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(APP_URL)){
  const a=document.getElementById('link');a.href=APP_URL;a.hidden=false;location.replace(APP_URL);
 }else{document.getElementById('msg').textContent='A implantação do novo estoque ainda precisa ser configurada pelo administrador.'}
