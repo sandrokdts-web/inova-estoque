@@ -545,7 +545,7 @@
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvnVZAOXRFTn3pq5cYdfPyF7_suhr5d22NR8WHMPWlDjXvcaIHWP8b4otsOU1h6wBueA/exec';
 
         // Google Apps Script Template Ready to Copy
-        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Estoque compartilhado via Google Sheets\n// Esta versão usa a planilha fixa da Inova e aceita leitura/escrita pelo Web App.\n\nconst PLANILHA_ID = '15Q4zykRUBQJ-nyvuWK7psNSdD8Yrs_JqPu9q9hqWRBY';\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\n\nfunction aba() {\n  const ss = SpreadsheetApp.openById(PLANILHA_ID);\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, CAB.length)\n      .setValues([CAB])\n      .setFontWeight('bold')\n      .setBackground('#008744')\n      .setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  } else {\n    const atual = sh.getRange(1, 1, 1, CAB.length).getValues()[0];\n    if (atual.join('|') !== CAB.join('|')) {\n      sh.getRange(1, 1, 1, CAB.length).setValues([CAB]);\n    }\n  }\n  return sh;\n}\n\nfunction itemDaLinha(r, rowNumber) {\n  return {\n    id: 'gs-' + rowNumber,\n    code: String(r[0] ?? '').trim(),\n    product: String(r[1] ?? '').trim(),\n    brand: String(r[2] ?? '').trim(),\n    cost: Number(r[3]) || 0,\n    sale: Number(r[4]) || 0,\n    lances: String(r[5] === '' || r[5] == null ? '0' : r[5]),\n    total: Number(r[6]) || 0,\n    min: r[7] === '' || r[7] == null ? 10 : Number(r[7]),\n    location: String(r[8] ?? '').trim()\n  };\n}\n\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2, 1, n - 1, CAB.length).getValues()\n    .map((r, i) => ({r, rowNumber: i + 2}))\n    .filter(x => x.r[0] !== '' || x.r[1] !== '')\n    .map(x => itemDaLinha(x.r, x.rowNumber));\n}\n\nfunction normalizarItem(x) {\n  if (!x) throw new Error('Item não informado.');\n  const code = String(x.code ?? '').trim();\n  const product = String(x.product ?? '').trim();\n  if (!code) throw new Error('Código do produto é obrigatório.');\n  if (!product) throw new Error('Descrição do produto é obrigatória.');\n\n  const cost = Number(x.cost) || 0;\n  const sale = Number(x.sale) || 0;\n  const lances = String(x.lances ?? '0').trim() || '0';\n  const total = Number(x.total) || calcularTotal(lances);\n  const min = x.min === '' || x.min == null ? 10 : Number(x.min) || 0;\n\n  return {\n    code,\n    product,\n    brand: String(x.brand ?? '').trim(),\n    cost,\n    sale,\n    lances,\n    total,\n    min,\n    location: String(x.location ?? '').trim()\n  };\n}\n\nfunction calcularTotal(lances) {\n  return String(lances ?? '0')\n    .replace(/,/g, '.')\n    .split('+')\n    .reduce((s, p) => s + (Number(p.trim()) || 0), 0);\n}\n\nfunction linhaDoItem(x) {\n  return [x.code, x.product, x.brand, x.cost, x.sale, x.lances, x.total, x.min, x.location];\n}\n\nfunction acharLinhaPorCodigo(sh, codigo) {\n  const alvo = String(codigo ?? '').trim();\n  if (!alvo || sh.getLastRow() < 2) return 0;\n  const codigos = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();\n  for (let i = 0; i < codigos.length; i++) {\n    if (String(codigos[i][0]).trim() === alvo) return i + 2;\n  }\n  return 0;\n}\n\nfunction resposta(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction pacote(sh, extra) {\n  const items = ler(sh);\n  return Object.assign({\n    status: 'ok',\n    items,\n    saved: items.length,\n    updatedAt: new Date().toISOString(),\n    source: 'google-sheets'\n  }, extra || {});\n}\n\nfunction executarAcao(sh, p) {\n  const action = String((p && p.action) || '').trim();\n\n  if (action === 'upsertItem') {\n    const item = normalizarItem(p.item);\n    const originalCode = String(p.originalCode ?? item.code).trim();\n    let row = acharLinhaPorCodigo(sh, originalCode);\n    const rowNewCode = acharLinhaPorCodigo(sh, item.code);\n\n    if (rowNewCode && rowNewCode !== row) {\n      throw new Error('Já existe outro item com o código ' + item.code + '.');\n    }\n\n    if (row) {\n      sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n    } else {\n      row = sh.getLastRow() + 1;\n      sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n    }\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'upsertItem', code: item.code, row});\n  }\n\n  if (action === 'deleteItem') {\n    const code = String(p.code ?? '').trim();\n    if (!code) throw new Error('Código não informado para exclusão.');\n    const row = acharLinhaPorCodigo(sh, code);\n    if (row) sh.deleteRow(row);\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'deleteItem', code, deleted: row ? 1 : 0});\n  }\n\n  if (action === 'replaceStock') {\n    if (!Array.isArray(p.items) || p.items.length > 10000) throw new Error('Dados inválidos.');\n    if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n    const items = p.items.map(normalizarItem);\n\n    const vistos = {};\n    items.forEach(x => {\n      if (vistos[x.code]) throw new Error('Código duplicado no envio: ' + x.code);\n      vistos[x.code] = true;\n    });\n\n    const oldLast = sh.getLastRow();\n    if (items.length) {\n      if (sh.getMaxRows() < items.length + 1) {\n        sh.insertRowsAfter(sh.getMaxRows(), items.length + 1 - sh.getMaxRows());\n      }\n      sh.getRange(2, 1, items.length, CAB.length).setValues(items.map(linhaDoItem));\n    }\n    if (oldLast > items.length + 1) {\n      sh.getRange(items.length + 2, 1, oldLast - items.length - 1, CAB.length).clearContent();\n    }\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'replaceStock'});\n  }\n\n  throw new Error('Ação inválida: ' + action);\n}\n\n// GET é usado tanto para leitura quanto para pequenas alterações.\n// Isso evita o bloqueio CORS/preflight que causava \"Failed to fetch\" no GitHub Pages.\nfunction doGet(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    const sh = aba();\n    const action = String(e && e.parameter && e.parameter.action ? e.parameter.action : '').trim();\n\n    if (!action || action === 'read') {\n      return resposta(pacote(sh, {action: 'read'}));\n    }\n\n    let p = {};\n    if (e && e.parameter && e.parameter.payload) {\n      p = JSON.parse(e.parameter.payload);\n    }\n    p.action = action;\n    return resposta(executarAcao(sh, p));\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\n// Mantido como compatibilidade para testes/integrações futuras.\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    if (!e || !e.postData || !e.postData.contents) throw new Error('Requisição vazia.');\n    const p = JSON.parse(e.postData.contents);\n    lock.waitLock(30000);\n    return resposta(executarAcao(aba(), p));\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction testarAcesso() {\n  Logger.log(JSON.stringify(pacote(aba(), {teste: true})));\n}\n";
+        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Estoque compartilhado via Google Sheets\n// V3: integração JSONP para GitHub Pages (sem fetch/CORS).\n\nconst PLANILHA_ID = '15Q4zykRUBQJ-nyvuWK7psNSdD8Yrs_JqPu9q9hqWRBY';\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\n\nfunction aba() {\n  const ss = SpreadsheetApp.openById(PLANILHA_ID);\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, CAB.length)\n      .setValues([CAB])\n      .setFontWeight('bold')\n      .setBackground('#008744')\n      .setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  } else {\n    const atual = sh.getRange(1, 1, 1, CAB.length).getDisplayValues()[0];\n    if (atual.join('|') !== CAB.join('|')) {\n      sh.getRange(1, 1, 1, CAB.length).setValues([CAB]);\n    }\n  }\n  return sh;\n}\n\nfunction calcularTotal(lances) {\n  return String(lances == null ? '0' : lances)\n    .replace(/,/g, '.')\n    .split('+')\n    .reduce((s, p) => s + (Number(String(p).trim()) || 0), 0);\n}\n\nfunction itemDaLinha(r, rowNumber) {\n  return {\n    id: 'gs-' + rowNumber,\n    code: String(r[0] == null ? '' : r[0]).trim(),\n    product: String(r[1] == null ? '' : r[1]).trim(),\n    brand: String(r[2] == null ? '' : r[2]).trim(),\n    cost: Number(r[3]) || 0,\n    sale: Number(r[4]) || 0,\n    lances: String(r[5] === '' || r[5] == null ? '0' : r[5]),\n    total: Number(r[6]) || 0,\n    min: r[7] === '' || r[7] == null ? 10 : Number(r[7]),\n    location: String(r[8] == null ? '' : r[8]).trim()\n  };\n}\n\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2, 1, n - 1, CAB.length).getValues()\n    .map((r, i) => ({r: r, rowNumber: i + 2}))\n    .filter(x => x.r[0] !== '' || x.r[1] !== '')\n    .map(x => itemDaLinha(x.r, x.rowNumber));\n}\n\nfunction normalizarItem(x) {\n  if (!x) throw new Error('Item não informado.');\n  const code = String(x.code == null ? '' : x.code).trim();\n  const product = String(x.product == null ? '' : x.product).trim();\n  if (!code) throw new Error('Código do produto é obrigatório.');\n  if (!product) throw new Error('Descrição do produto é obrigatória.');\n\n  const lances = String(x.lances == null ? '0' : x.lances).trim() || '0';\n  return {\n    code: code,\n    product: product,\n    brand: String(x.brand == null ? '' : x.brand).trim(),\n    cost: Number(x.cost) || 0,\n    sale: Number(x.sale) || 0,\n    lances: lances,\n    total: Number(x.total) || calcularTotal(lances),\n    min: x.min === '' || x.min == null ? 10 : (Number(x.min) || 0),\n    location: String(x.location == null ? '' : x.location).trim()\n  };\n}\n\nfunction linhaDoItem(x) {\n  return [x.code, x.product, x.brand, x.cost, x.sale, x.lances, x.total, x.min, x.location];\n}\n\nfunction acharLinhaPorCodigo(sh, codigo) {\n  const alvo = String(codigo == null ? '' : codigo).trim();\n  if (!alvo || sh.getLastRow() < 2) return 0;\n  const codigos = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();\n  for (let i = 0; i < codigos.length; i++) {\n    if (String(codigos[i][0]).trim() === alvo) return i + 2;\n  }\n  return 0;\n}\n\nfunction pacote(sh, extra) {\n  const items = ler(sh);\n  return Object.assign({\n    status: 'ok',\n    items: items,\n    saved: items.length,\n    updatedAt: new Date().toISOString(),\n    source: 'google-sheets-jsonp-v3'\n  }, extra || {});\n}\n\nfunction callbackSeguro(nome) {\n  nome = String(nome || '');\n  return /^[A-Za-z_$][0-9A-Za-z_$]*$/.test(nome) ? nome : '';\n}\n\nfunction resposta(obj, callback) {\n  const json = JSON.stringify(obj);\n  const cb = callbackSeguro(callback);\n  if (cb) {\n    return ContentService\n      .createTextOutput(cb + '(' + json + ');')\n      .setMimeType(ContentService.MimeType.JAVASCRIPT);\n  }\n  return ContentService\n    .createTextOutput(json)\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction executarAcao(sh, p) {\n  const action = String((p && p.action) || '').trim();\n\n  if (action === 'upsertItem') {\n    const item = normalizarItem(p.item);\n    const originalCode = String(p.originalCode == null ? item.code : p.originalCode).trim();\n    let row = acharLinhaPorCodigo(sh, originalCode);\n    const outraLinha = acharLinhaPorCodigo(sh, item.code);\n\n    if (outraLinha && outraLinha !== row) {\n      throw new Error('Já existe outro item com o código ' + item.code + '.');\n    }\n\n    if (row) {\n      sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n    } else {\n      row = sh.getLastRow() + 1;\n      sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n    }\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'upsertItem', code: item.code, row: row});\n  }\n\n  if (action === 'deleteItem') {\n    const code = String(p.code == null ? '' : p.code).trim();\n    if (!code) throw new Error('Código não informado para exclusão.');\n    const row = acharLinhaPorCodigo(sh, code);\n    if (row) sh.deleteRow(row);\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'deleteItem', code: code, deleted: row ? 1 : 0});\n  }\n\n  if (action === 'replaceStock') {\n    if (!Array.isArray(p.items) || p.items.length > 1000) throw new Error('Dados inválidos.');\n    if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n\n    const items = p.items.map(normalizarItem);\n    const vistos = {};\n    items.forEach(x => {\n      if (vistos[x.code]) throw new Error('Código duplicado no envio: ' + x.code);\n      vistos[x.code] = true;\n    });\n\n    const oldLast = sh.getLastRow();\n    if (items.length) {\n      if (sh.getMaxRows() < items.length + 1) {\n        sh.insertRowsAfter(sh.getMaxRows(), items.length + 1 - sh.getMaxRows());\n      }\n      sh.getRange(2, 1, items.length, CAB.length).setValues(items.map(linhaDoItem));\n    }\n    if (oldLast > items.length + 1) {\n      sh.getRange(items.length + 2, 1, oldLast - items.length - 1, CAB.length).clearContent();\n    }\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'replaceStock'});\n  }\n\n  if (action === 'read' || !action) {\n    return pacote(sh, {action: 'read'});\n  }\n\n  throw new Error('Ação inválida: ' + action);\n}\n\nfunction doGet(e) {\n  const callback = e && e.parameter ? e.parameter.callback : '';\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    const sh = aba();\n    const action = String(e && e.parameter && e.parameter.action ? e.parameter.action : 'read').trim();\n    let p = {action: action};\n\n    if (e && e.parameter && e.parameter.payload) {\n      const recebido = JSON.parse(e.parameter.payload);\n      if (recebido && typeof recebido === 'object') {\n        p = recebido;\n        p.action = action;\n      }\n    }\n\n    return resposta(executarAcao(sh, p), callback);\n  } catch (err) {\n    return resposta({\n      status: 'error',\n      message: String(err && err.message ? err.message : err),\n      source: 'google-sheets-jsonp-v3'\n    }, callback);\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\n// Mantido apenas para compatibilidade; o site V3 usa JSONP em doGet.\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    if (!e || !e.postData || !e.postData.contents) throw new Error('Requisição vazia.');\n    const p = JSON.parse(e.postData.contents);\n    return resposta(executarAcao(aba(), p), '');\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)}, '');\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction testarAcesso() {\n  Logger.log(JSON.stringify(pacote(aba(), {teste: true})));\n}\n";
 
         const INITIAL_DATA = [
             {
@@ -729,13 +729,13 @@
         // App State
         let stockItems = [];
         let currentStatusFilter = 'ALL';
-        let sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || DEFAULT_SCRIPT_URL;
+        let sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
+        let cloudOnline = false;
 
         // Initialize App on Load — Google Sheets é a fonte principal; localStorage é apenas cache.
         window.addEventListener('DOMContentLoaded', async () => {
-            if (!localStorage.getItem(SHEETS_URL_KEY) && DEFAULT_SCRIPT_URL) {
-                localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
-            }
+            sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
+            localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
             const codeArea = document.getElementById('appsScriptCodeArea');
             if (codeArea) codeArea.value = GOOGLE_APPS_SCRIPT_CODE;
 
@@ -786,7 +786,7 @@
                     modalPill.textContent = 'Desconectado (Modo Local)';
                 }
                 if (footerInfo) {
-                    footerInfo.textContent = 'Salvamento automático ativo neste navegador. Conecte o Google Planilhas para sincronizar entre dispositivos.';
+                    footerInfo.textContent = 'O Google Planilhas é a base compartilhada. O cache local serve apenas como contingência.';
                 }
             }
         }
@@ -870,19 +870,63 @@
             lastCloudSync = Date.now();
             updateCloudStatusUI();
         }
+        // JSONP: integração com Apps Script sem fetch e sem CORS.
+        // O GitHub Pages carrega a resposta como <script>, por isso funciona entre domínios.
+        let jsonpSeq = 0;
 
-        async function parseCloudResponse(response) {
-            const raw = await response.text();
-            let data;
-            try {
-                data = JSON.parse(raw);
-            } catch (e) {
-                throw new Error('Resposta inválida do Google. Reimplante o Apps Script como App da Web e permita acesso para Qualquer pessoa.');
+        function cloudJsonp(action = 'read', payload = null, timeoutMs = 30000) {
+            if (!sheetsWebAppUrl) {
+                return Promise.reject(new Error('Google Planilhas não está conectado.'));
             }
-            if (!data || data.status !== 'ok') {
-                throw new Error(data && data.message ? data.message : 'Erro desconhecido no Google Planilhas.');
-            }
-            return data;
+
+            return new Promise((resolve, reject) => {
+                const callbackName = `__inovaJsonp_${Date.now()}_${++jsonpSeq}`;
+                const script = document.createElement('script');
+                let finished = false;
+
+                const cleanup = () => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                };
+
+                const fail = (message) => {
+                    cleanup();
+                    reject(new Error(message));
+                };
+
+                window[callbackName] = (data) => {
+                    if (finished) return;
+                    cleanup();
+                    if (!data || data.status !== 'ok') {
+                        reject(new Error(data && data.message ? data.message : 'Resposta inválida do Google Planilhas.'));
+                        return;
+                    }
+                    resolve(data);
+                };
+
+                const params = new URLSearchParams();
+                params.set('action', String(action || 'read'));
+                params.set('callback', callbackName);
+                params.set('_', String(Date.now()));
+                if (payload !== null && payload !== undefined) {
+                    params.set('payload', JSON.stringify(payload));
+                }
+
+                script.async = true;
+                script.src = `${sheetsWebAppUrl}?${params.toString()}`;
+                script.onerror = () => fail(
+                    'O Apps Script não respondeu no modo compartilhado. Publique o Codigo.gs V3 como NOVA VERSÃO e deixe acesso para Qualquer pessoa.'
+                );
+
+                const timer = setTimeout(() => fail(
+                    'Tempo excedido. O Apps Script publicado provavelmente ainda é a versão antiga. Publique o Codigo.gs V3 como NOVA VERSÃO.'
+                ), timeoutMs);
+
+                document.head.appendChild(script);
+            });
         }
 
         async function pullFromSheets(notify = true) {
@@ -890,22 +934,25 @@
             cloudBusy = true;
             try {
                 document.getElementById('cloudStatusText').textContent = 'Lendo nuvem...';
-                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {
-                    method: 'GET',
-                    cache: 'no-store',
-                    credentials: 'omit',
-                    redirect: 'follow'
-                });
-                const data = await parseCloudResponse(response);
+                const data = await cloudJsonp('read', null, 30000);
                 if (!Array.isArray(data.items)) throw new Error('A resposta do Apps Script não trouxe a lista de itens.');
-                applyCloudItems(data.items); // inclusive se a planilha estiver vazia
-                document.getElementById('cloudStatusText').textContent = 'Nuvem atualizada';
+                // Proteção: uma planilha vazia nunca apaga automaticamente um estoque já carregado no navegador.
+                if (data.items.length === 0 && stockItems.length > 0) {
+                    cloudOnline = true;
+                    document.getElementById('cloudStatusText').textContent = 'Nuvem vazia - protegido';
+                    if (notify) showToast('A planilha online está vazia. O estoque local foi preservado por segurança.', 'info');
+                    return false;
+                }
+                applyCloudItems(data.items);
+                cloudOnline = true;
+                document.getElementById('cloudStatusText').textContent = 'Nuvem OK';
                 if (notify) showToast(`Estoque online atualizado: ${data.items.length} itens.`, 'success');
                 return true;
             } catch (error) {
+                cloudOnline = false;
                 document.getElementById('cloudStatusText').textContent = 'Falha na nuvem';
                 if (notify) showToast('Falha ao ler a planilha: ' + error.message, 'error');
-                console.error(error);
+                console.error('Falha JSONP ao ler:', error);
                 return false;
             } finally {
                 cloudBusy = false;
@@ -919,45 +966,24 @@
 
             syncQueue = syncQueue.catch(() => {}).then(async () => {
                 cloudBusy = true;
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 20000);
                 try {
                     document.getElementById('cloudStatusText').textContent = 'Salvando...';
-
-                    // IMPORTANTE: usamos GET para as alterações porque o GET do Apps Script
-                    // já funciona no GitHub Pages e não dispara o preflight/CORS que causava
-                    // o erro "Failed to fetch" no POST.
-                    const params = new URLSearchParams();
-                    params.set('action', String(payload.action || ''));
-                    params.set('payload', JSON.stringify(payload));
-                    params.set('t', String(Date.now()));
-
-                    const response = await fetch(`${sheetsWebAppUrl}?${params.toString()}`, {
-                        method: 'GET',
-                        cache: 'no-store',
-                        credentials: 'omit',
-                        redirect: 'follow',
-                        signal: controller.signal
-                    });
-
-                    const data = await parseCloudResponse(response);
+                    const data = await cloudJsonp(String(payload.action || ''), payload, 30000);
                     if (!Array.isArray(data.items)) {
                         throw new Error('O Google salvou, mas não devolveu a lista atualizada.');
                     }
-
                     applyCloudItems(data.items);
+                    cloudOnline = true;
                     document.getElementById('cloudStatusText').textContent = 'Nuvem salva';
                     if (notifyMessage) showToast(notifyMessage, 'success');
                     return data;
                 } catch (error) {
+                    cloudOnline = false;
                     document.getElementById('cloudStatusText').textContent = 'Falha ao salvar';
-                    const msg = error && error.name === 'AbortError'
-                        ? 'Tempo excedido ao falar com o Google. Confira se a nova versão do Apps Script foi implantada.'
-                        : (error.message || String(error));
-                    showToast('Erro no salvamento online: ' + msg, 'error');
+                    showToast('Erro no salvamento online: ' + (error.message || String(error)), 'error');
+                    console.error('Falha JSONP ao salvar:', error);
                     throw error;
                 } finally {
-                    clearTimeout(timeoutId);
                     cloudBusy = false;
                 }
             });
