@@ -49,21 +49,25 @@
             background: #94a3b8;
         }
         
-        /* Highlight animation for Sale Price */
-        .venda-pill {
-            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-            border: 1.5px solid #10b981;
-            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.16);
+        /* DESTAQUE PRINCIPAL: PREÇO DE CUSTO */
+        .custo-pill {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
             transition: all 0.2s ease;
         }
-        .venda-pill:hover {
+        .custo-pill:hover {
             transform: translateY(-1px);
-            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28);
-            border-color: #059669;
+            box-shadow: 0 5px 14px rgba(245, 158, 11, 0.32);
+            border-color: #d97706;
+        }
+        .venda-pill {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
         }
         .venda-pill-empty {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border: 1.5px dashed #f59e0b;
+            background: #fff7ed;
+            border: 1px dashed #f59e0b;
         }
 
         /* Inline input focus polish */
@@ -118,10 +122,10 @@
                 </button>
 
                 <!-- Save Button Green -->
-                <button onclick="manualSave()" title="Salvar alterações localmente e na nuvem (se conectado)"
+                <button onclick="manualSave()" title="Atualizar agora com a planilha compartilhada"
                     class="flex items-center justify-center gap-2 bg-[#16a34a] hover:bg-[#15803d] text-white font-bold px-4 py-2.5 rounded-lg shadow-sm transition active:scale-95 text-sm">
-                    <i class="fa-solid fa-floppy-disk"></i>
-                    <span>Salvar</span>
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Sincronizar</span>
                 </button>
             </div>
         </header>
@@ -153,24 +157,24 @@
                 </div>
             </div>
 
-            <!-- Card 3: Total Cost Value -->
-            <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between">
+            <!-- Card 3: Total Cost Value (DESTAQUE PRINCIPAL) -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border-2 border-amber-400 p-3.5 shadow-md flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Estoque (Custo)</p>
-                    <p id="kpiTotalCost" class="text-xl font-extrabold text-slate-700 mt-0.5">R$ 0,00</p>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800"><i class="fa-solid fa-star mr-1 text-amber-500"></i>Estoque pelo Custo</p>
+                    <p id="kpiTotalCost" class="text-xl font-black text-amber-950 mt-0.5">R$ 0,00</p>
                 </div>
-                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                <div class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-lg shadow-sm">
                     <i class="fa-solid fa-tags"></i>
                 </div>
             </div>
 
-            <!-- Card 4: Total Sale Value (Highlighted) -->
-            <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 p-3.5 shadow-sm flex items-center justify-between">
+            <!-- Card 4: Total Sale Value -->
+            <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 shadow-sm flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Potencial de Venda</p>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Potencial de Venda</p>
                     <p id="kpiTotalSale" class="text-xl font-extrabold text-emerald-800 mt-0.5">R$ 0,00</p>
                 </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg shadow-sm">
+                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
                     <i class="fa-solid fa-hand-holding-dollar"></i>
                 </div>
             </div>
@@ -237,13 +241,13 @@
                             <th class="py-3.5 px-3 w-24">Código</th>
                             <th class="py-3.5 px-3 min-w-[270px]">Produto (Fibra / Cabo de Rede)</th>
                             <th class="py-3.5 px-3 w-36">Marca</th>
-                            <th class="py-3.5 px-3 w-32 text-right">Custo (R$/m)</th>
-                            <th class="py-3.5 px-3 w-44 text-center bg-[#006b35]">
+                            <th class="py-3.5 px-3 w-44 text-center bg-amber-500 text-amber-950 border-l-2 border-r-2 border-amber-300">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-star text-amber-300 text-xs"></i>
-                                    <span>PREÇO VENDA</span>
+                                    <i class="fa-solid fa-star text-white text-xs"></i>
+                                    <span>PREÇO DE CUSTO</span>
                                 </div>
                             </th>
+                            <th class="py-3.5 px-3 w-36 text-right">Preço Venda</th>
                             <th class="py-3.5 px-3 w-36 text-center">Lances (m)</th>
                             <th class="py-3.5 px-3 w-28 text-right">Total (m)</th>
                             <th class="py-3.5 px-3 w-20 text-center">Mín</th>
@@ -283,12 +287,12 @@
                             class="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
                     </div>
                     <div class="lg:col-span-1">
-                        <input type="number" step="0.01" min="0" id="qaCost" placeholder="Custo R$"
-                            class="w-full px-2.5 py-2 text-xs text-right bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
+                        <input type="number" step="0.01" min="0" id="qaCost" placeholder="CUSTO R$"
+                            class="w-full px-2.5 py-2 text-xs font-extrabold text-right text-amber-950 bg-amber-50 border-2 border-amber-400 rounded-lg focus:outline-none focus:border-amber-600">
                     </div>
                     <div class="lg:col-span-1">
                         <input type="number" step="0.01" min="0" id="qaSale" placeholder="Venda R$"
-                            class="w-full px-2.5 py-2 text-xs font-bold text-right text-emerald-800 bg-emerald-50/70 border border-emerald-400 rounded-lg focus:outline-none focus:border-emerald-600">
+                            class="w-full px-2.5 py-2 text-xs font-semibold text-right text-emerald-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-600">
                     </div>
                     <div class="lg:col-span-1">
                         <input type="text" id="qaLances" placeholder="Lances (ex: 100+50)"
@@ -313,7 +317,7 @@
         <footer class="mt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 px-1">
             <div class="flex items-center gap-2">
                 <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="footerSyncInfo">Salvamento automático ativo neste navegador. Clique diretamente em qualquer valor na tabela para editar rápido.</span>
+                <span id="footerSyncInfo">Alterações online são salvas na planilha compartilhada. Todos os computadores recebem a mesma base.</span>
             </div>
             <div class="flex items-center gap-3">
                 <label class="cursor-pointer hover:text-[#008744] underline font-medium">
@@ -369,7 +373,7 @@
                         <button type="button" onclick="pushLocalToSheets(true)"
                             class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-lg text-xs sm:text-sm shadow-sm transition">
                             <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Enviar Dados Locais para a Planilha</span>
+                            <span>Substituir Planilha pelos Dados deste PC</span>
                         </button>
                         <button type="button" onclick="restoreDefaultSheetsUrl()"
                             class="flex items-center gap-2 bg-slate-200 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 font-bold px-3.5 py-2.5 rounded-lg text-xs sm:text-sm transition ml-auto">
@@ -452,25 +456,25 @@
                         class="w-full px-3 py-2.5 text-sm font-medium border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
                 </div>
 
-                <!-- Pricing Highlight Box inside Modal -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Preço de Custo (R$/m)</label>
+                <!-- Pricing Box: CUSTO é o destaque principal -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-amber-50/80 border-2 border-amber-300">
+                    <div class="p-3 rounded-xl bg-white border-2 border-amber-500 shadow-sm">
+                        <label class="block text-xs font-extrabold uppercase text-amber-900 mb-1"><i class="fa-solid fa-star text-amber-500 mr-1"></i>Preço de Custo (R$/m)</label>
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">R$</span>
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-amber-700">R$</span>
                             <input type="number" step="0.01" min="0" id="modalCost" oninput="suggestSalePriceFromModal()" placeholder="0,00"
-                                class="w-full pl-9 pr-3 py-2.5 text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#008744]">
+                                class="w-full pl-9 pr-3 py-2.5 text-lg font-black text-amber-950 bg-amber-50 border border-amber-300 rounded-lg focus:outline-none focus:border-amber-600">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase text-emerald-800 mb-1 flex items-center justify-between">
-                            <span><i class="fa-solid fa-star text-amber-500 mr-1"></i>Preço de Venda (R$/m)</span>
-                            <span id="modalMarginBadge" class="text-[11px] bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded font-bold">0%</span>
+                    <div class="p-3 rounded-xl bg-white border border-slate-200">
+                        <label class="block text-xs font-bold uppercase text-emerald-800 mb-1 flex items-center justify-between">
+                            <span>Preço de Venda (R$/m)</span>
+                            <span id="modalMarginBadge" class="text-[11px] bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold">0%</span>
                         </label>
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-emerald-700">R$</span>
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-emerald-700">R$</span>
                             <input type="number" step="0.01" min="0" id="modalSale" oninput="updateModalMarginBadge()" placeholder="0,00"
-                                class="w-full pl-9 pr-3 py-2.5 text-base font-extrabold text-emerald-900 bg-white border-2 border-emerald-500 rounded-lg focus:outline-none focus:border-emerald-700 shadow-xs">
+                                class="w-full pl-9 pr-3 py-2.5 text-sm font-bold text-emerald-900 bg-white border border-emerald-300 rounded-lg focus:outline-none focus:border-emerald-600">
                         </div>
                     </div>
                 </div>
@@ -541,7 +545,7 @@
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvnVZAOXRFTn3pq5cYdfPyF7_suhr5d22NR8WHMPWlDjXvcaIHWP8b4otsOU1h6wBueA/exec';
 
         // Google Apps Script Template Ready to Copy
-        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Apps Script vinculado à planilha\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\nfunction aba() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw new Error('Vincule o script à planilha.');\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1,1,1,9).setValues([CAB]).setFontWeight('bold').setBackground('#008744').setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2,1,n-1,9).getValues().filter(r => r[0] !== '' || r[1] !== '').map((r,i) => ({\n    id:'gs-'+i, code:String(r[0]), product:String(r[1]), brand:String(r[2]),\n    cost:Number(r[3])||0, sale:Number(r[4])||0, lances:String(r[5] === '' ? '0' : r[5]),\n    total:Number(r[6])||0, min:r[7] === '' ? 10 : Number(r[7]), location:String(r[8])\n  }));\n}\nfunction versao(items) {\n  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(items)).map(b => ('0'+(b & 255).toString(16)).slice(-2)).join('');\n}\nfunction resposta(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction doGet() {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    const items = ler(aba());\n    return resposta({status:'ok', items:items, version:versao(items)});\n  } catch(e) { return resposta({status:'error', message:String(e)}); }\n  finally { if(lock.hasLock()) lock.releaseLock(); }\n}\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    const p = JSON.parse(e.postData.contents);\n    if (p.action !== 'replaceStock' || !Array.isArray(p.items) || p.items.length > 10000) throw new Error('Dados inválidos.');\n    if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n    const rows = p.items.map((x,i) => {\n      if (!x || !String(x.product || '').trim()) throw new Error('Produto inválido: '+(i+1));\n      return [String(x.code ?? ''),String(x.product),String(x.brand ?? ''),Number(x.cost)||0,Number(x.sale)||0,String(x.lances ?? '0'),Number(x.total)||0,x.min === '' || x.min == null ? 10 : Number(x.min),String(x.location ?? '')];\n    });\n    lock.waitLock(30000);\n    const sh = aba();\n    const atual = ler(sh);\n    if (p.version !== versao(atual)) return resposta({status:'conflict',message:'Outro usuário alterou a planilha. Recarregue antes de salvar.'});\n    const oldLast = sh.getLastRow();\n    if (rows.length) {\n      if (sh.getMaxRows() < rows.length+1) sh.insertRowsAfter(sh.getMaxRows(),rows.length+1-sh.getMaxRows());\n      sh.getRange(2,1,rows.length,9).setValues(rows);\n    }\n    if (oldLast > rows.length+1) sh.getRange(rows.length+2,1,oldLast-rows.length-1,9).clearContent();\n    SpreadsheetApp.flush();\n    const saved = ler(sh);\n    return resposta({status:'ok',saved:saved.length,version:versao(saved)});\n  } catch(e) { return resposta({status:'error',message:String(e)}); }\n  finally { if(lock.hasLock()) lock.releaseLock(); }\n}\nfunction testarAcesso() { Logger.log(aba().getName()); }\n";
+        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Estoque compartilhado via Google Sheets\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\n\nfunction aba() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw new Error('Vincule este Apps Script à planilha do estoque.');\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, CAB.length)\n      .setValues([CAB])\n      .setFontWeight('bold')\n      .setBackground('#008744')\n      .setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  } else {\n    const atual = sh.getRange(1, 1, 1, CAB.length).getValues()[0];\n    if (atual.join('|') !== CAB.join('|')) {\n      sh.getRange(1, 1, 1, CAB.length).setValues([CAB]);\n    }\n  }\n  return sh;\n}\n\nfunction itemDaLinha(r, rowNumber) {\n  return {\n    id: 'gs-' + rowNumber,\n    code: String(r[0] ?? '').trim(),\n    product: String(r[1] ?? '').trim(),\n    brand: String(r[2] ?? '').trim(),\n    cost: Number(r[3]) || 0,\n    sale: Number(r[4]) || 0,\n    lances: String(r[5] === '' || r[5] == null ? '0' : r[5]),\n    total: Number(r[6]) || 0,\n    min: r[7] === '' || r[7] == null ? 10 : Number(r[7]),\n    location: String(r[8] ?? '').trim()\n  };\n}\n\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2, 1, n - 1, CAB.length).getValues()\n    .map((r, i) => ({r, rowNumber: i + 2}))\n    .filter(x => x.r[0] !== '' || x.r[1] !== '')\n    .map(x => itemDaLinha(x.r, x.rowNumber));\n}\n\nfunction normalizarItem(x) {\n  if (!x) throw new Error('Item não informado.');\n  const code = String(x.code ?? '').trim();\n  const product = String(x.product ?? '').trim();\n  if (!code) throw new Error('Código do produto é obrigatório.');\n  if (!product) throw new Error('Descrição do produto é obrigatória.');\n\n  const cost = Number(x.cost) || 0;\n  const sale = Number(x.sale) || 0;\n  const lances = String(x.lances ?? '0').trim() || '0';\n  const total = Number(x.total) || calcularTotal(lances);\n  const min = x.min === '' || x.min == null ? 10 : Number(x.min) || 0;\n\n  return {\n    code,\n    product,\n    brand: String(x.brand ?? '').trim(),\n    cost,\n    sale,\n    lances,\n    total,\n    min,\n    location: String(x.location ?? '').trim()\n  };\n}\n\nfunction calcularTotal(lances) {\n  return String(lances ?? '0')\n    .replace(/,/g, '.')\n    .split('+')\n    .reduce((s, p) => s + (Number(p.trim()) || 0), 0);\n}\n\nfunction linhaDoItem(x) {\n  return [x.code, x.product, x.brand, x.cost, x.sale, x.lances, x.total, x.min, x.location];\n}\n\nfunction acharLinhaPorCodigo(sh, codigo) {\n  const alvo = String(codigo ?? '').trim();\n  if (!alvo || sh.getLastRow() < 2) return 0;\n  const codigos = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();\n  for (let i = 0; i < codigos.length; i++) {\n    if (String(codigos[i][0]).trim() === alvo) return i + 2;\n  }\n  return 0;\n}\n\nfunction resposta(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction pacote(sh, extra) {\n  const items = ler(sh);\n  return Object.assign({status: 'ok', items, saved: items.length, updatedAt: new Date().toISOString()}, extra || {});\n}\n\nfunction doGet(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    return resposta(pacote(aba(), {source: 'google-sheets'}));\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    if (!e || !e.postData || !e.postData.contents) throw new Error('Requisição vazia.');\n    const p = JSON.parse(e.postData.contents);\n    const action = String(p.action || '').trim();\n\n    lock.waitLock(30000);\n    const sh = aba();\n\n    if (action === 'upsertItem') {\n      const item = normalizarItem(p.item);\n      const originalCode = String(p.originalCode ?? item.code).trim();\n      let row = acharLinhaPorCodigo(sh, originalCode);\n      const rowNewCode = acharLinhaPorCodigo(sh, item.code);\n\n      if (rowNewCode && rowNewCode !== row) {\n        throw new Error('Já existe outro item com o código ' + item.code + '.');\n      }\n\n      if (row) {\n        sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n      } else {\n        row = sh.getLastRow() + 1;\n        sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n      }\n      SpreadsheetApp.flush();\n      return resposta(pacote(sh, {action: 'upsertItem', code: item.code}));\n    }\n\n    if (action === 'deleteItem') {\n      const code = String(p.code ?? '').trim();\n      if (!code) throw new Error('Código não informado para exclusão.');\n      const row = acharLinhaPorCodigo(sh, code);\n      if (row) sh.deleteRow(row);\n      SpreadsheetApp.flush();\n      return resposta(pacote(sh, {action: 'deleteItem', code, deleted: row ? 1 : 0}));\n    }\n\n    if (action === 'replaceStock') {\n      if (!Array.isArray(p.items) || p.items.length > 10000) throw new Error('Dados inválidos.');\n      if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n      const items = p.items.map(normalizarItem);\n\n      // Impede códigos duplicados no envio em lote.\n      const vistos = {};\n      items.forEach(x => {\n        if (vistos[x.code]) throw new Error('Código duplicado no envio: ' + x.code);\n        vistos[x.code] = true;\n      });\n\n      const oldLast = sh.getLastRow();\n      if (items.length) {\n        if (sh.getMaxRows() < items.length + 1) {\n          sh.insertRowsAfter(sh.getMaxRows(), items.length + 1 - sh.getMaxRows());\n        }\n        sh.getRange(2, 1, items.length, CAB.length).setValues(items.map(linhaDoItem));\n      }\n      if (oldLast > items.length + 1) {\n        sh.getRange(items.length + 2, 1, oldLast - items.length - 1, CAB.length).clearContent();\n      }\n      SpreadsheetApp.flush();\n      return resposta(pacote(sh, {action: 'replaceStock'}));\n    }\n\n    throw new Error('Ação inválida: ' + action);\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction testarAcesso() {\n  Logger.log(JSON.stringify(pacote(aba(), {teste: true})));\n}\n";
 
         // Initial Data extracted exactly from Image 2
         const INITIAL_DATA = [
@@ -728,25 +732,28 @@
         let currentStatusFilter = 'ALL';
         let sheetsWebAppUrl = localStorage.getItem(SHEETS_URL_KEY) || DEFAULT_SCRIPT_URL;
 
-        // Initialize App on Load
+        // Initialize App on Load — Google Sheets é a fonte principal; localStorage é apenas cache.
         window.addEventListener('DOMContentLoaded', async () => {
             if (!localStorage.getItem(SHEETS_URL_KEY) && DEFAULT_SCRIPT_URL) {
                 localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
             }
             const codeArea = document.getElementById('appsScriptCodeArea');
-            if (codeArea) {
-                codeArea.value = GOOGLE_APPS_SCRIPT_CODE;
-            }
-            document.getElementById('stockTableBody').inert = true;
+            if (codeArea) codeArea.value = GOOGLE_APPS_SCRIPT_CODE;
+
             updateCloudStatusUI();
-            loadFromStorage(false);
+            loadFromStorage(false); // mostra rapidamente o último cache enquanto a nuvem carrega
             renderTable();
 
-            // Auto-pull latest data from Google Sheets if connected
             if (sheetsWebAppUrl) {
-                document.body.inert = true;
-                try { await pullFromSheets(false); } finally { document.body.inert = false; document.getElementById('stockTableBody').inert = false; }
+                await pullFromSheets(false);
             }
+
+            // Atualização compartilhada entre computadores/usuários.
+            setInterval(() => safeAutoPull(), 12000);
+            window.addEventListener('focus', () => safeAutoPull());
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') safeAutoPull();
+            });
         });
 
         // Update UI indicators for Google Sheets Cloud Sync
@@ -768,7 +775,7 @@
                     modalPill.textContent = 'Conectado ao Google Planilhas';
                 }
                 if (footerInfo) {
-                    footerInfo.textContent = 'Sincronizado com o Google Planilhas (Aba: Estoque) em todos os dispositivos.';
+                    footerInfo.textContent = 'Google Planilhas é a base principal. Alterações aparecem em todos os computadores automaticamente.';
                 }
             } else {
                 btn.className = 'flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-700 border-2 border-slate-300 font-bold px-3.5 py-2 rounded-lg shadow-sm transition active:scale-95 text-sm';
@@ -819,7 +826,6 @@
                 showToast('Cole uma URL válida do Google Apps Script (https://script.google.com/...).', 'error');
                 return;
             }
-            cloudVersion = null;
             sheetsWebAppUrl = url;
             localStorage.setItem(SHEETS_URL_KEY, sheetsWebAppUrl);
             updateCloudStatusUI();
@@ -828,7 +834,6 @@
         }
 
         async function restoreDefaultSheetsUrl() {
-            cloudVersion = null;
             sheetsWebAppUrl = DEFAULT_SCRIPT_URL;
             document.getElementById('appsScriptUrlInput').value = DEFAULT_SCRIPT_URL;
             localStorage.setItem(SHEETS_URL_KEY, DEFAULT_SCRIPT_URL);
@@ -836,65 +841,150 @@
             await pullFromSheets(true);
         }
 
-        // Helper to detect sandboxed preview iframe (blob: or null origin)
-        function isSandboxedPreview() {
-            return window.location.protocol === 'blob:' || window.location.origin === 'null';
+        // Sincronização online compartilhada. A planilha é a fonte da verdade.
+        let syncQueue = Promise.resolve();
+        let cloudBusy = false;
+        let lastCloudSync = 0;
+
+        function cacheStock() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
         }
 
-        // Sincronização compartilhada: nunca gravar sem leitura válida.
-        let cloudVersion = null;
-        let syncQueue = Promise.resolve();
-        let syncBlocked = false;
-        let loadingCloud = false;
-        async function pullFromSheets(notify = true) {
-            if (!sheetsWebAppUrl) return;
-            loadingCloud = true;
-            try {
-                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {cache:'no-store'});
-                const data = await response.json();
-                if (data.status !== 'ok' || !Array.isArray(data.items) || !data.version) throw new Error('Resposta incompatível. Atualize a implantação do Apps Script.');
-                cloudVersion = data.version;
-                syncBlocked = false;
-                if (data.items.length) {
-                    stockItems = data.items;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-                }
-                renderTable();
-                updateCloudStatusUI();
-                if (notify) showToast(data.items.length ? 'Estoque carregado da planilha.' : 'Planilha vazia. Confira os dados locais e clique Salvar para iniciar.', 'info');
-            } catch (error) {
-                cloudVersion = null;
-                syncBlocked = true;
-                document.getElementById('cloudStatusText').textContent = 'Falha na nuvem';
-                showToast('Falha ao ler a planilha: ' + error.message, 'error');
-            } finally { loadingCloud = false; }
+        function normalizeItemForCloud(item) {
+            return {
+                code: String(item.code ?? '').trim(),
+                product: String(item.product ?? '').trim(),
+                brand: String(item.brand ?? '').trim(),
+                cost: Number(item.cost) || 0,
+                sale: Number(item.sale) || 0,
+                lances: String(item.lances ?? '0'),
+                total: calculateTotalMeters(item.lances),
+                min: item.min === '' || item.min == null ? 10 : (Number(item.min) || 0),
+                location: String(item.location ?? '').trim()
+            };
         }
-        function pushLocalToSheets(notify = false) {
-            if (!sheetsWebAppUrl || !cloudVersion || syncBlocked || loadingCloud) {
-                showToast('Sem conexão confirmada. Recarregue a página antes de salvar na nuvem.', 'error');
-                return Promise.resolve(false);
+
+        function applyCloudItems(items) {
+            stockItems = Array.isArray(items) ? items : [];
+            cacheStock();
+            renderTable();
+            lastCloudSync = Date.now();
+            updateCloudStatusUI();
+        }
+
+        async function parseCloudResponse(response) {
+            const raw = await response.text();
+            let data;
+            try {
+                data = JSON.parse(raw);
+            } catch (e) {
+                throw new Error('Resposta inválida do Google. Reimplante o Apps Script como App da Web e permita acesso para Qualquer pessoa.');
             }
-            const snapshot = stockItems.map(item => ({...item, total:calculateTotalMeters(item.lances)}));
-            const url = sheetsWebAppUrl;
-            syncQueue = syncQueue.then(async () => {
-                if (syncBlocked || url !== sheetsWebAppUrl) return false;
+            if (!data || data.status !== 'ok') {
+                throw new Error(data && data.message ? data.message : 'Erro desconhecido no Google Planilhas.');
+            }
+            return data;
+        }
+
+        async function pullFromSheets(notify = true) {
+            if (!sheetsWebAppUrl || cloudBusy) return false;
+            cloudBusy = true;
+            try {
+                document.getElementById('cloudStatusText').textContent = 'Lendo nuvem...';
+                const response = await fetch(`${sheetsWebAppUrl}?t=${Date.now()}`, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    credentials: 'omit',
+                    redirect: 'follow'
+                });
+                const data = await parseCloudResponse(response);
+                if (!Array.isArray(data.items)) throw new Error('A resposta do Apps Script não trouxe a lista de itens.');
+                applyCloudItems(data.items); // inclusive se a planilha estiver vazia
+                document.getElementById('cloudStatusText').textContent = 'Nuvem atualizada';
+                if (notify) showToast(`Estoque online atualizado: ${data.items.length} itens.`, 'success');
+                return true;
+            } catch (error) {
+                document.getElementById('cloudStatusText').textContent = 'Falha na nuvem';
+                if (notify) showToast('Falha ao ler a planilha: ' + error.message, 'error');
+                console.error(error);
+                return false;
+            } finally {
+                cloudBusy = false;
+            }
+        }
+
+        function postToCloud(payload, notifyMessage = '') {
+            if (!sheetsWebAppUrl) {
+                return Promise.reject(new Error('Google Planilhas não está conectado.'));
+            }
+
+            syncQueue = syncQueue.catch(() => {}).then(async () => {
+                cloudBusy = true;
                 try {
                     document.getElementById('cloudStatusText').textContent = 'Salvando...';
-                    const response = await fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'replaceStock',items:snapshot,version:cloudVersion,allowEmpty:snapshot.length===0})});
-                    const result = await response.json();
-                    if (result.status !== 'ok' || !result.version) throw new Error(result.message || 'Falha na gravação');
-                    cloudVersion = result.version;
+                    const response = await fetch(sheetsWebAppUrl, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+                        body: JSON.stringify(payload),
+                        cache: 'no-store',
+                        credentials: 'omit',
+                        redirect: 'follow'
+                    });
+                    const data = await parseCloudResponse(response);
+                    if (!Array.isArray(data.items)) throw new Error('O servidor salvou, mas não devolveu a lista atualizada.');
+                    applyCloudItems(data.items);
                     document.getElementById('cloudStatusText').textContent = 'Nuvem salva';
-                    if (notify) showToast('Gravado na planilha: '+result.saved+' itens.', 'success');
-                    return true;
+                    if (notifyMessage) showToast(notifyMessage, 'success');
+                    return data;
                 } catch (error) {
-                    syncBlocked = true;
-                    document.getElementById('cloudStatusText').textContent = 'Falha na nuvem';
-                    showToast('Não foi possível confirmar a gravação: '+error.message+' Faça backup antes de recarregar.', 'error');
-                    return false;
+                    document.getElementById('cloudStatusText').textContent = 'Falha ao salvar';
+                    showToast('Erro no salvamento online: ' + error.message, 'error');
+                    throw error;
+                } finally {
+                    cloudBusy = false;
                 }
             });
             return syncQueue;
+        }
+
+        async function upsertItemCloud(item, originalCode, notifyMessage = '') {
+            return postToCloud({
+                action: 'upsertItem',
+                originalCode: String(originalCode ?? item.code),
+                item: normalizeItemForCloud(item)
+            }, notifyMessage);
+        }
+
+        async function deleteItemCloud(code, notifyMessage = '') {
+            return postToCloud({action: 'deleteItem', code: String(code)}, notifyMessage);
+        }
+
+        async function replaceStockCloud(items, notifyMessage = '') {
+            return postToCloud({
+                action: 'replaceStock',
+                items: items.map(normalizeItemForCloud),
+                allowEmpty: items.length === 0
+            }, notifyMessage);
+        }
+
+        async function pushLocalToSheets(notify = false) {
+            if (!stockItems.length) {
+                showToast('Envio bloqueado: este computador não possui itens carregados. Atualize da nuvem primeiro.', 'error');
+                return false;
+            }
+            try {
+                await replaceStockCloud(stockItems, notify ? `Planilha substituída com ${stockItems.length} itens deste computador.` : '');
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function safeAutoPull() {
+            if (!sheetsWebAppUrl || cloudBusy) return;
+            const active = document.activeElement;
+            if (active && ['INPUT','TEXTAREA','SELECT'].includes(active.tagName)) return;
+            await pullFromSheets(false);
         }
 
         // Load data from localStorage or seed initial data
@@ -903,37 +993,45 @@
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (Array.isArray(parsed)) {
                         stockItems = parsed;
                         return;
                     }
                 }
             } catch (e) {
-                console.error('Erro ao carregar localStorage:', e);
+                console.error('Erro ao carregar cache local:', e);
             }
+
+            // Em modo online não inventa uma lista local: espera a planilha compartilhada.
+            if (sheetsWebAppUrl) {
+                stockItems = [];
+                return;
+            }
+
+            // Lista padrão só é usada quando o sistema estiver realmente em modo local/offline.
             stockItems = JSON.parse(JSON.stringify(INITIAL_DATA));
             localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-            if (syncOnSeed) {
-                saveToStorage(false);
-            }
+            if (syncOnSeed) saveToStorage(false);
         }
 
-        // Save to localStorage and sync to Google Sheets if connected
+        // localStorage é somente cache de emergência. O salvamento oficial é na planilha.
         function saveToStorage(showNotification = false) {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(stockItems));
-                if (sheetsWebAppUrl) {
-                    pushLocalToSheets(showNotification);
-                } else if (showNotification) {
-                    showToast('Estoque salvo com sucesso!', 'success');
+                cacheStock();
+                if (showNotification) {
+                    showToast(sheetsWebAppUrl ? 'Cópia local atualizada. Sincronizando com a planilha...' : 'Salvo somente neste navegador (modo offline).', 'info');
                 }
             } catch (e) {
-                showToast('Erro ao salvar dados no navegador.', 'error');
+                showToast('Erro ao criar cópia local.', 'error');
             }
         }
 
-        function manualSave() {
-            saveToStorage(true);
+        async function manualSave() {
+            if (!sheetsWebAppUrl) {
+                saveToStorage(true);
+                return;
+            }
+            await pullFromSheets(true);
         }
 
         // Safely parse "Lances" expressions like "643+110+82" or "1440"
@@ -1067,10 +1165,10 @@
                     ? 'bg-sky-50 text-sky-800 border-sky-200 font-semibold'
                     : 'bg-slate-100 text-slate-700 border-slate-200';
 
-                // Sale Price Highlight Pill
+                // Venda continua visível, mas o CUSTO é o destaque principal.
                 const salePillClass = sale > 0 ? 'venda-pill' : 'venda-pill-empty';
                 const marginTag = margin !== null
-                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white ml-1">+${margin}%</span>`
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 ml-1">+${margin}%</span>`
                     : '';
 
                 return `
@@ -1094,25 +1192,26 @@
                             </span>
                         </td>
 
-                        <!-- Preço de Custo (Inline editable) -->
-                        <td class="py-3 px-3 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-1 group">
-                                <span class="text-xs text-slate-400 font-medium">R$</span>
+                        <!-- PREÇO DE CUSTO (DESTAQUE PRINCIPAL) -->
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap bg-amber-50/60 border-l border-r border-amber-200">
+                            <div class="custo-pill rounded-xl px-2.5 py-1.5 inline-flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-star text-amber-500 text-[10px]"></i>
+                                <span class="text-xs font-extrabold text-amber-800">R$</span>
                                 <input type="number" step="0.01" min="0" value="${cost.toFixed(2)}"
                                     onchange="updateInlineField('${item.id}', 'cost', this.value)"
                                     aria-label="Preço de custo"
-                                    class="inline-edit-input w-20 text-right font-semibold text-slate-700 bg-transparent hover:bg-white focus:bg-white border border-transparent hover:border-slate-300 rounded px-1.5 py-1 text-sm transition">
+                                    class="w-20 text-right font-black text-base text-amber-950 bg-transparent focus:bg-white/90 focus:outline-none rounded px-1 py-0.5">
                             </div>
                         </td>
 
-                        <!-- PREÇO DE VENDA (DESTAQUE CHAMATIVO) -->
-                        <td class="py-2.5 px-3 text-center whitespace-nowrap bg-emerald-50/40">
-                            <div class="${salePillClass} rounded-xl px-2.5 py-1.5 inline-flex items-center justify-center gap-1">
-                                <span class="text-xs font-extrabold text-emerald-700">R$</span>
+                        <!-- Preço de Venda (secundário) -->
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                            <div class="${salePillClass} rounded-lg px-2 py-1 inline-flex items-center justify-end gap-1">
+                                <span class="text-xs font-semibold text-emerald-700">R$</span>
                                 <input type="number" step="0.01" min="0" value="${sale > 0 ? sale.toFixed(2) : ''}" placeholder="0,00"
                                     onchange="updateInlineField('${item.id}', 'sale', this.value)"
                                     aria-label="Preço de venda"
-                                    class="w-20 text-right font-extrabold text-base text-emerald-950 bg-transparent focus:bg-white/90 focus:outline-none rounded px-1 py-0.5">
+                                    class="w-20 text-right font-bold text-sm text-emerald-900 bg-transparent focus:bg-white focus:outline-none rounded px-1 py-0.5">
                                 ${marginTag}
                             </div>
                         </td>
@@ -1192,25 +1291,41 @@
             document.getElementById('kpiTotalSale').textContent = formatBRL(totalSaleVal);
         }
 
-        // Inline Edit Handler
-        function updateInlineField(id, field, rawValue) {
+        // Inline Edit Handler — salva o item diretamente na planilha compartilhada.
+        async function updateInlineField(id, field, rawValue) {
             const idx = stockItems.findIndex(i => i.id === id);
             if (idx === -1) return;
+            const before = {...stockItems[idx]};
+            const updated = {...stockItems[idx]};
 
             if (field === 'cost' || field === 'sale' || field === 'min') {
                 const num = parseFloat(rawValue);
-                stockItems[idx][field] = isNaN(num) || num < 0 ? 0 : num;
+                updated[field] = isNaN(num) || num < 0 ? 0 : num;
             } else {
-                stockItems[idx][field] = String(rawValue).trim();
+                updated[field] = String(rawValue).trim();
             }
 
-            saveToStorage(false);
+            stockItems[idx] = updated;
+            cacheStock();
             renderTable();
-            showToast('Alteração local; sincronização em andamento.', 'info');
+
+            if (!sheetsWebAppUrl) {
+                showToast('Alteração salva somente neste navegador. Conecte o Google Planilhas.', 'info');
+                return;
+            }
+
+            try {
+                await upsertItemCloud(updated, before.code, `Item #${updated.code} salvo para todos.`);
+            } catch (e) {
+                const rollbackIdx = stockItems.findIndex(i => String(i.code) === String(updated.code));
+                if (rollbackIdx !== -1) stockItems[rollbackIdx] = before;
+                cacheStock();
+                renderTable();
+            }
         }
 
         // Quick Add Row Handler
-        function handleQuickAdd(event) {
+        async function handleQuickAdd(event) {
             event.preventDefault();
             const code = document.getElementById('qaCode').value.trim();
             const product = document.getElementById('qaProduct').value.trim();
@@ -1240,13 +1355,20 @@
                 location
             };
 
-            stockItems.push(newItem);
-            saveToStorage(false);
-            renderTable();
-
-            // Clear quick add form
-            document.getElementById('quickAddForm').reset();
-            showToast(`Item #${code} adicionado ao estoque!`, 'success');
+            if (sheetsWebAppUrl) {
+                try {
+                    await upsertItemCloud(newItem, code, `Item #${code} adicionado e compartilhado.`);
+                    document.getElementById('quickAddForm').reset();
+                } catch (e) {
+                    // O erro já foi mostrado pelo sincronizador.
+                }
+            } else {
+                stockItems.push(newItem);
+                cacheStock();
+                renderTable();
+                document.getElementById('quickAddForm').reset();
+                showToast(`Item #${code} adicionado apenas neste navegador.`, 'info');
+            }
         }
 
         // Apply Global Margin to all items
@@ -1269,9 +1391,13 @@
                         }
                         return item;
                     });
-                    saveToStorage(false);
+                    cacheStock();
                     renderTable();
-                    showToast(`Margem de +${margin}% aplicada a todos os preços de venda!`, 'success');
+                    if (sheetsWebAppUrl) {
+                        replaceStockCloud(stockItems, `Margem de +${margin}% aplicada e salva para todos.`).catch(() => pullFromSheets(false));
+                    } else {
+                        showToast(`Margem aplicada somente neste navegador.`, 'info');
+                    }
                 }
             );
         }
@@ -1338,7 +1464,7 @@
             badge.textContent = m !== null ? `Margem: +${m}%` : 'Margem: —';
         }
 
-        function saveModalItem(event) {
+        async function saveModalItem(event) {
             event.preventDefault();
             const editId = document.getElementById('editItemId').value;
             const itemData = {
@@ -1352,23 +1478,35 @@
                 location: document.getElementById('modalLocation').value.trim() || 'Inova'
             };
 
-            if (editId) {
-                const idx = stockItems.findIndex(i => i.id === editId);
-                if (idx !== -1) {
-                    stockItems[idx] = { ...stockItems[idx], ...itemData };
-                    showToast(`Item #${itemData.code} atualizado!`, 'success');
+            const existing = editId ? stockItems.find(i => i.id === editId) : null;
+            const originalCode = existing ? existing.code : itemData.code;
+            const itemToSave = existing
+                ? {...existing, ...itemData}
+                : {id: 'item-' + Date.now(), ...itemData};
+
+            if (sheetsWebAppUrl) {
+                try {
+                    await upsertItemCloud(
+                        itemToSave,
+                        originalCode,
+                        existing ? `Item #${itemData.code} atualizado para todos.` : `Novo item #${itemData.code} cadastrado para todos.`
+                    );
+                    closeItemModal();
+                } catch (e) {
+                    // Mantém o modal aberto para o usuário corrigir/tentar novamente.
                 }
             } else {
-                stockItems.unshift({
-                    id: 'item-' + Date.now(),
-                    ...itemData
-                });
-                showToast(`Novo item #${itemData.code} cadastrado!`, 'success');
+                if (existing) {
+                    const idx = stockItems.findIndex(i => i.id === editId);
+                    stockItems[idx] = itemToSave;
+                } else {
+                    stockItems.unshift(itemToSave);
+                }
+                cacheStock();
+                renderTable();
+                closeItemModal();
+                showToast('Salvo somente neste navegador (modo offline).', 'info');
             }
-
-            saveToStorage(false);
-            renderTable();
-            closeItemModal();
         }
 
         // Delete & Reset Confirmations
@@ -1379,11 +1517,19 @@
             openConfirmModal(
                 'Excluir Item do Estoque',
                 `Tem certeza que deseja remover "${item.product}" (Cód. #${item.code})?`,
-                () => {
-                    stockItems = stockItems.filter(i => i.id !== id);
-                    saveToStorage(false);
-                    renderTable();
-                    showToast(`Item #${item.code} removido.`, 'info');
+                async () => {
+                    if (sheetsWebAppUrl) {
+                        try {
+                            await deleteItemCloud(item.code, `Item #${item.code} excluído para todos.`);
+                        } catch (e) {
+                            // Não remove localmente se a nuvem falhar.
+                        }
+                    } else {
+                        stockItems = stockItems.filter(i => i.id !== id);
+                        cacheStock();
+                        renderTable();
+                        showToast(`Item #${item.code} removido somente deste navegador.`, 'info');
+                    }
                 }
             );
         }
@@ -1392,11 +1538,18 @@
             openConfirmModal(
                 'Restaurar Planilha Original',
                 'Isso substituirá os dados atuais pela lista original da planilha enviada. Deseja continuar?',
-                () => {
-                    stockItems = JSON.parse(JSON.stringify(INITIAL_DATA));
-                    saveToStorage(false);
-                    renderTable();
-                    showToast('Dados originais restaurados com sucesso!', 'success');
+                async () => {
+                    const restored = JSON.parse(JSON.stringify(INITIAL_DATA));
+                    if (sheetsWebAppUrl) {
+                        try {
+                            await replaceStockCloud(restored, 'Dados originais restaurados na planilha compartilhada.');
+                        } catch (e) {}
+                    } else {
+                        stockItems = restored;
+                        cacheStock();
+                        renderTable();
+                        showToast('Dados restaurados somente neste navegador.', 'info');
+                    }
                 }
             );
         }
@@ -1484,10 +1637,14 @@
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (Array.isArray(imported)) {
-                        stockItems = imported;
-                        saveToStorage(false);
-                        renderTable();
-                        showToast(`Backup restaurado (${imported.length} itens)!`, 'success');
+                        if (sheetsWebAppUrl) {
+                            replaceStockCloud(imported, `Backup restaurado na nuvem (${imported.length} itens).`).catch(() => {});
+                        } else {
+                            stockItems = imported;
+                            cacheStock();
+                            renderTable();
+                            showToast(`Backup restaurado somente neste navegador (${imported.length} itens).`, 'info');
+                        }
                     } else {
                         showToast('Arquivo de backup inválido.', 'error');
                     }
