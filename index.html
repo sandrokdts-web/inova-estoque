@@ -507,10 +507,10 @@
                         class="px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
                         Cancelar
                     </button>
-                    <button type="submit"
-                        class="px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#008744] hover:bg-[#006b35] shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-check"></i>
-                        <span>Salvar Item</span>
+                    <button type="submit" id="modalSaveBtn"
+                        class="px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#008744] hover:bg-[#006b35] disabled:bg-slate-400 disabled:cursor-wait shadow-sm transition flex items-center gap-2">
+                        <i id="modalSaveIcon" class="fa-solid fa-check"></i>
+                        <span id="modalSaveText">Salvar Item</span>
                     </button>
                 </div>
             </form>
@@ -545,9 +545,8 @@
         const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwvnVZAOXRFTn3pq5cYdfPyF7_suhr5d22NR8WHMPWlDjXvcaIHWP8b4otsOU1h6wBueA/exec';
 
         // Google Apps Script Template Ready to Copy
-        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Estoque compartilhado via Google Sheets\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\n\nfunction aba() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  if (!ss) throw new Error('Vincule este Apps Script à planilha do estoque.');\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, CAB.length)\n      .setValues([CAB])\n      .setFontWeight('bold')\n      .setBackground('#008744')\n      .setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  } else {\n    const atual = sh.getRange(1, 1, 1, CAB.length).getValues()[0];\n    if (atual.join('|') !== CAB.join('|')) {\n      sh.getRange(1, 1, 1, CAB.length).setValues([CAB]);\n    }\n  }\n  return sh;\n}\n\nfunction itemDaLinha(r, rowNumber) {\n  return {\n    id: 'gs-' + rowNumber,\n    code: String(r[0] ?? '').trim(),\n    product: String(r[1] ?? '').trim(),\n    brand: String(r[2] ?? '').trim(),\n    cost: Number(r[3]) || 0,\n    sale: Number(r[4]) || 0,\n    lances: String(r[5] === '' || r[5] == null ? '0' : r[5]),\n    total: Number(r[6]) || 0,\n    min: r[7] === '' || r[7] == null ? 10 : Number(r[7]),\n    location: String(r[8] ?? '').trim()\n  };\n}\n\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2, 1, n - 1, CAB.length).getValues()\n    .map((r, i) => ({r, rowNumber: i + 2}))\n    .filter(x => x.r[0] !== '' || x.r[1] !== '')\n    .map(x => itemDaLinha(x.r, x.rowNumber));\n}\n\nfunction normalizarItem(x) {\n  if (!x) throw new Error('Item não informado.');\n  const code = String(x.code ?? '').trim();\n  const product = String(x.product ?? '').trim();\n  if (!code) throw new Error('Código do produto é obrigatório.');\n  if (!product) throw new Error('Descrição do produto é obrigatória.');\n\n  const cost = Number(x.cost) || 0;\n  const sale = Number(x.sale) || 0;\n  const lances = String(x.lances ?? '0').trim() || '0';\n  const total = Number(x.total) || calcularTotal(lances);\n  const min = x.min === '' || x.min == null ? 10 : Number(x.min) || 0;\n\n  return {\n    code,\n    product,\n    brand: String(x.brand ?? '').trim(),\n    cost,\n    sale,\n    lances,\n    total,\n    min,\n    location: String(x.location ?? '').trim()\n  };\n}\n\nfunction calcularTotal(lances) {\n  return String(lances ?? '0')\n    .replace(/,/g, '.')\n    .split('+')\n    .reduce((s, p) => s + (Number(p.trim()) || 0), 0);\n}\n\nfunction linhaDoItem(x) {\n  return [x.code, x.product, x.brand, x.cost, x.sale, x.lances, x.total, x.min, x.location];\n}\n\nfunction acharLinhaPorCodigo(sh, codigo) {\n  const alvo = String(codigo ?? '').trim();\n  if (!alvo || sh.getLastRow() < 2) return 0;\n  const codigos = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();\n  for (let i = 0; i < codigos.length; i++) {\n    if (String(codigos[i][0]).trim() === alvo) return i + 2;\n  }\n  return 0;\n}\n\nfunction resposta(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction pacote(sh, extra) {\n  const items = ler(sh);\n  return Object.assign({status: 'ok', items, saved: items.length, updatedAt: new Date().toISOString()}, extra || {});\n}\n\nfunction doGet(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    return resposta(pacote(aba(), {source: 'google-sheets'}));\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    if (!e || !e.postData || !e.postData.contents) throw new Error('Requisição vazia.');\n    const p = JSON.parse(e.postData.contents);\n    const action = String(p.action || '').trim();\n\n    lock.waitLock(30000);\n    const sh = aba();\n\n    if (action === 'upsertItem') {\n      const item = normalizarItem(p.item);\n      const originalCode = String(p.originalCode ?? item.code).trim();\n      let row = acharLinhaPorCodigo(sh, originalCode);\n      const rowNewCode = acharLinhaPorCodigo(sh, item.code);\n\n      if (rowNewCode && rowNewCode !== row) {\n        throw new Error('Já existe outro item com o código ' + item.code + '.');\n      }\n\n      if (row) {\n        sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n      } else {\n        row = sh.getLastRow() + 1;\n        sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n      }\n      SpreadsheetApp.flush();\n      return resposta(pacote(sh, {action: 'upsertItem', code: item.code}));\n    }\n\n    if (action === 'deleteItem') {\n      const code = String(p.code ?? '').trim();\n      if (!code) throw new Error('Código não informado para exclusão.');\n      const row = acharLinhaPorCodigo(sh, code);\n      if (row) sh.deleteRow(row);\n      SpreadsheetApp.flush();\n      return resposta(pacote(sh, {action: 'deleteItem', code, deleted: row ? 1 : 0}));\n    }\n\n    if (action === 'replaceStock') {\n      if (!Array.isArray(p.items) || p.items.length > 10000) throw new Error('Dados inválidos.');\n      if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n      const items = p.items.map(normalizarItem);\n\n      // Impede códigos duplicados no envio em lote.\n      const vistos = {};\n      items.forEach(x => {\n        if (vistos[x.code]) throw new Error('Código duplicado no envio: ' + x.code);\n        vistos[x.code] = true;\n      });\n\n      const oldLast = sh.getLastRow();\n      if (items.length) {\n        if (sh.getMaxRows() < items.length + 1) {\n          sh.insertRowsAfter(sh.getMaxRows(), items.length + 1 - sh.getMaxRows());\n        }\n        sh.getRange(2, 1, items.length, CAB.length).setValues(items.map(linhaDoItem));\n      }\n      if (oldLast > items.length + 1) {\n        sh.getRange(items.length + 2, 1, oldLast - items.length - 1, CAB.length).clearContent();\n      }\n      SpreadsheetApp.flush();\n      return resposta(pacote(sh, {action: 'replaceStock'}));\n    }\n\n    throw new Error('Ação inválida: ' + action);\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction testarAcesso() {\n  Logger.log(JSON.stringify(pacote(aba(), {teste: true})));\n}\n";
+        const GOOGLE_APPS_SCRIPT_CODE = "// INOVA INFORMÁTICA — Estoque compartilhado via Google Sheets\n// Esta versão usa a planilha fixa da Inova e aceita leitura/escrita pelo Web App.\n\nconst PLANILHA_ID = '15Q4zykRUBQJ-nyvuWK7psNSdD8Yrs_JqPu9q9hqWRBY';\nconst ABA = 'Estoque';\nconst CAB = ['Código','Produto','Marca','Custo','PrecoVenda','Lances','Total','Minimo','Localizacao'];\n\nfunction aba() {\n  const ss = SpreadsheetApp.openById(PLANILHA_ID);\n  let sh = ss.getSheetByName(ABA);\n  if (!sh) sh = ss.insertSheet(ABA);\n\n  if (sh.getLastRow() === 0) {\n    sh.getRange(1, 1, 1, CAB.length)\n      .setValues([CAB])\n      .setFontWeight('bold')\n      .setBackground('#008744')\n      .setFontColor('#ffffff');\n    sh.setFrozenRows(1);\n  } else {\n    const atual = sh.getRange(1, 1, 1, CAB.length).getValues()[0];\n    if (atual.join('|') !== CAB.join('|')) {\n      sh.getRange(1, 1, 1, CAB.length).setValues([CAB]);\n    }\n  }\n  return sh;\n}\n\nfunction itemDaLinha(r, rowNumber) {\n  return {\n    id: 'gs-' + rowNumber,\n    code: String(r[0] ?? '').trim(),\n    product: String(r[1] ?? '').trim(),\n    brand: String(r[2] ?? '').trim(),\n    cost: Number(r[3]) || 0,\n    sale: Number(r[4]) || 0,\n    lances: String(r[5] === '' || r[5] == null ? '0' : r[5]),\n    total: Number(r[6]) || 0,\n    min: r[7] === '' || r[7] == null ? 10 : Number(r[7]),\n    location: String(r[8] ?? '').trim()\n  };\n}\n\nfunction ler(sh) {\n  const n = sh.getLastRow();\n  if (n < 2) return [];\n  return sh.getRange(2, 1, n - 1, CAB.length).getValues()\n    .map((r, i) => ({r, rowNumber: i + 2}))\n    .filter(x => x.r[0] !== '' || x.r[1] !== '')\n    .map(x => itemDaLinha(x.r, x.rowNumber));\n}\n\nfunction normalizarItem(x) {\n  if (!x) throw new Error('Item não informado.');\n  const code = String(x.code ?? '').trim();\n  const product = String(x.product ?? '').trim();\n  if (!code) throw new Error('Código do produto é obrigatório.');\n  if (!product) throw new Error('Descrição do produto é obrigatória.');\n\n  const cost = Number(x.cost) || 0;\n  const sale = Number(x.sale) || 0;\n  const lances = String(x.lances ?? '0').trim() || '0';\n  const total = Number(x.total) || calcularTotal(lances);\n  const min = x.min === '' || x.min == null ? 10 : Number(x.min) || 0;\n\n  return {\n    code,\n    product,\n    brand: String(x.brand ?? '').trim(),\n    cost,\n    sale,\n    lances,\n    total,\n    min,\n    location: String(x.location ?? '').trim()\n  };\n}\n\nfunction calcularTotal(lances) {\n  return String(lances ?? '0')\n    .replace(/,/g, '.')\n    .split('+')\n    .reduce((s, p) => s + (Number(p.trim()) || 0), 0);\n}\n\nfunction linhaDoItem(x) {\n  return [x.code, x.product, x.brand, x.cost, x.sale, x.lances, x.total, x.min, x.location];\n}\n\nfunction acharLinhaPorCodigo(sh, codigo) {\n  const alvo = String(codigo ?? '').trim();\n  if (!alvo || sh.getLastRow() < 2) return 0;\n  const codigos = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();\n  for (let i = 0; i < codigos.length; i++) {\n    if (String(codigos[i][0]).trim() === alvo) return i + 2;\n  }\n  return 0;\n}\n\nfunction resposta(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction pacote(sh, extra) {\n  const items = ler(sh);\n  return Object.assign({\n    status: 'ok',\n    items,\n    saved: items.length,\n    updatedAt: new Date().toISOString(),\n    source: 'google-sheets'\n  }, extra || {});\n}\n\nfunction executarAcao(sh, p) {\n  const action = String((p && p.action) || '').trim();\n\n  if (action === 'upsertItem') {\n    const item = normalizarItem(p.item);\n    const originalCode = String(p.originalCode ?? item.code).trim();\n    let row = acharLinhaPorCodigo(sh, originalCode);\n    const rowNewCode = acharLinhaPorCodigo(sh, item.code);\n\n    if (rowNewCode && rowNewCode !== row) {\n      throw new Error('Já existe outro item com o código ' + item.code + '.');\n    }\n\n    if (row) {\n      sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n    } else {\n      row = sh.getLastRow() + 1;\n      sh.getRange(row, 1, 1, CAB.length).setValues([linhaDoItem(item)]);\n    }\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'upsertItem', code: item.code, row});\n  }\n\n  if (action === 'deleteItem') {\n    const code = String(p.code ?? '').trim();\n    if (!code) throw new Error('Código não informado para exclusão.');\n    const row = acharLinhaPorCodigo(sh, code);\n    if (row) sh.deleteRow(row);\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'deleteItem', code, deleted: row ? 1 : 0});\n  }\n\n  if (action === 'replaceStock') {\n    if (!Array.isArray(p.items) || p.items.length > 10000) throw new Error('Dados inválidos.');\n    if (!p.items.length && p.allowEmpty !== true) throw new Error('Lista vazia não autorizada.');\n    const items = p.items.map(normalizarItem);\n\n    const vistos = {};\n    items.forEach(x => {\n      if (vistos[x.code]) throw new Error('Código duplicado no envio: ' + x.code);\n      vistos[x.code] = true;\n    });\n\n    const oldLast = sh.getLastRow();\n    if (items.length) {\n      if (sh.getMaxRows() < items.length + 1) {\n        sh.insertRowsAfter(sh.getMaxRows(), items.length + 1 - sh.getMaxRows());\n      }\n      sh.getRange(2, 1, items.length, CAB.length).setValues(items.map(linhaDoItem));\n    }\n    if (oldLast > items.length + 1) {\n      sh.getRange(items.length + 2, 1, oldLast - items.length - 1, CAB.length).clearContent();\n    }\n    SpreadsheetApp.flush();\n    return pacote(sh, {action: 'replaceStock'});\n  }\n\n  throw new Error('Ação inválida: ' + action);\n}\n\n// GET é usado tanto para leitura quanto para pequenas alterações.\n// Isso evita o bloqueio CORS/preflight que causava \"Failed to fetch\" no GitHub Pages.\nfunction doGet(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    lock.waitLock(30000);\n    const sh = aba();\n    const action = String(e && e.parameter && e.parameter.action ? e.parameter.action : '').trim();\n\n    if (!action || action === 'read') {\n      return resposta(pacote(sh, {action: 'read'}));\n    }\n\n    let p = {};\n    if (e && e.parameter && e.parameter.payload) {\n      p = JSON.parse(e.parameter.payload);\n    }\n    p.action = action;\n    return resposta(executarAcao(sh, p));\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\n// Mantido como compatibilidade para testes/integrações futuras.\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    if (!e || !e.postData || !e.postData.contents) throw new Error('Requisição vazia.');\n    const p = JSON.parse(e.postData.contents);\n    lock.waitLock(30000);\n    return resposta(executarAcao(aba(), p));\n  } catch (err) {\n    return resposta({status: 'error', message: String(err && err.message ? err.message : err)});\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\nfunction testarAcesso() {\n  Logger.log(JSON.stringify(pacote(aba(), {teste: true})));\n}\n";
 
-        // Initial Data extracted exactly from Image 2
         const INITIAL_DATA = [
             {
                 id: 'item-1',
@@ -920,27 +919,45 @@
 
             syncQueue = syncQueue.catch(() => {}).then(async () => {
                 cloudBusy = true;
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 20000);
                 try {
                     document.getElementById('cloudStatusText').textContent = 'Salvando...';
-                    const response = await fetch(sheetsWebAppUrl, {
-                        method: 'POST',
-                        headers: {'Content-Type': 'text/plain;charset=utf-8'},
-                        body: JSON.stringify(payload),
+
+                    // IMPORTANTE: usamos GET para as alterações porque o GET do Apps Script
+                    // já funciona no GitHub Pages e não dispara o preflight/CORS que causava
+                    // o erro "Failed to fetch" no POST.
+                    const params = new URLSearchParams();
+                    params.set('action', String(payload.action || ''));
+                    params.set('payload', JSON.stringify(payload));
+                    params.set('t', String(Date.now()));
+
+                    const response = await fetch(`${sheetsWebAppUrl}?${params.toString()}`, {
+                        method: 'GET',
                         cache: 'no-store',
                         credentials: 'omit',
-                        redirect: 'follow'
+                        redirect: 'follow',
+                        signal: controller.signal
                     });
+
                     const data = await parseCloudResponse(response);
-                    if (!Array.isArray(data.items)) throw new Error('O servidor salvou, mas não devolveu a lista atualizada.');
+                    if (!Array.isArray(data.items)) {
+                        throw new Error('O Google salvou, mas não devolveu a lista atualizada.');
+                    }
+
                     applyCloudItems(data.items);
                     document.getElementById('cloudStatusText').textContent = 'Nuvem salva';
                     if (notifyMessage) showToast(notifyMessage, 'success');
                     return data;
                 } catch (error) {
                     document.getElementById('cloudStatusText').textContent = 'Falha ao salvar';
-                    showToast('Erro no salvamento online: ' + error.message, 'error');
+                    const msg = error && error.name === 'AbortError'
+                        ? 'Tempo excedido ao falar com o Google. Confira se a nova versão do Apps Script foi implantada.'
+                        : (error.message || String(error));
+                    showToast('Erro no salvamento online: ' + msg, 'error');
                     throw error;
                 } finally {
+                    clearTimeout(timeoutId);
                     cloudBusy = false;
                 }
             });
@@ -1466,6 +1483,12 @@
 
         async function saveModalItem(event) {
             event.preventDefault();
+
+            const saveBtn = document.getElementById('modalSaveBtn');
+            const saveText = document.getElementById('modalSaveText');
+            const saveIcon = document.getElementById('modalSaveIcon');
+            if (saveBtn && saveBtn.disabled) return;
+
             const editId = document.getElementById('editItemId').value;
             const itemData = {
                 code: document.getElementById('modalCode').value.trim(),
@@ -1478,34 +1501,47 @@
                 location: document.getElementById('modalLocation').value.trim() || 'Inova'
             };
 
+            if (!itemData.code || !itemData.product) {
+                showToast('Preencha o código e a descrição do produto.', 'error');
+                return;
+            }
+
             const existing = editId ? stockItems.find(i => i.id === editId) : null;
             const originalCode = existing ? existing.code : itemData.code;
             const itemToSave = existing
                 ? {...existing, ...itemData}
                 : {id: 'item-' + Date.now(), ...itemData};
 
-            if (sheetsWebAppUrl) {
-                try {
+            if (saveBtn) saveBtn.disabled = true;
+            if (saveText) saveText.textContent = 'Salvando na nuvem...';
+            if (saveIcon) saveIcon.className = 'fa-solid fa-spinner fa-spin';
+
+            try {
+                if (sheetsWebAppUrl) {
                     await upsertItemCloud(
                         itemToSave,
                         originalCode,
                         existing ? `Item #${itemData.code} atualizado para todos.` : `Novo item #${itemData.code} cadastrado para todos.`
                     );
-                    closeItemModal();
-                } catch (e) {
-                    // Mantém o modal aberto para o usuário corrigir/tentar novamente.
-                }
-            } else {
-                if (existing) {
-                    const idx = stockItems.findIndex(i => i.id === editId);
-                    stockItems[idx] = itemToSave;
                 } else {
-                    stockItems.unshift(itemToSave);
+                    if (existing) {
+                        const idx = stockItems.findIndex(i => i.id === editId);
+                        stockItems[idx] = itemToSave;
+                    } else {
+                        stockItems.unshift(itemToSave);
+                    }
+                    cacheStock();
+                    renderTable();
+                    showToast('Salvo somente neste navegador (modo offline).', 'info');
                 }
-                cacheStock();
-                renderTable();
                 closeItemModal();
-                showToast('Salvo somente neste navegador (modo offline).', 'info');
+            } catch (e) {
+                // Mantém os dados preenchidos e libera o botão para tentar de novo.
+                console.error('Falha ao salvar item:', e);
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
+                if (saveText) saveText.textContent = 'Salvar Item';
+                if (saveIcon) saveIcon.className = 'fa-solid fa-check';
             }
         }
 
